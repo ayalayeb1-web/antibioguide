@@ -621,12 +621,12 @@ clrEl.onclick=()=>{qEl.value="";activeTab==='germe'?renderList(""):renderNatr(""
 renderList("");renderRail();
 
 /* ===== Résistances naturelles — liste par espèce, cherchable (Tableaux 6–9) ===== */
-const NATR_INTRO="<b>Règles générales.</b> Bacilles à Gram − non exigeants : naturellement R à pénicilline G, oxacilline, macrolides, lincosamides, pristinamycine, acide fusidique, glycopeptides. Cocci à Gram + : aztréonam, anciennes quinolones, colistine.";
+const NATR_INTRO="<b>Règles générales des résistances intrinsèques.</b><br><b>Bacilles à Gram −</b> : naturellement R aux <b>glycopeptides</b> (vancomycine, téicoplanine), <b>lincosamides</b> (clindamycine), <b>macrolides</b>, <b>pristinamycine</b>, <b>acide fusidique</b>, <b>daptomycine</b>, <b>linézolide</b> — molécules qui ne franchissent pas la membrane externe.<br><b>Cocci à Gram +</b> (staphylocoques, streptocoques, entérocoques) : R à l'<b>aztréonam</b>, la <b>colistine / polymyxine B</b> et l'<b>acide nalidixique</b> — mais <b>sensibles aux glycopeptides</b>.<br><span style=\"font-size:11px;color:var(--ink-soft)\">Sources : CLSI M100 Ed 36, Appendix B · Standardisation AARN 9ᵉ éd. (Tableaux 6–9).</span>";
 const HORS="Résistances naturelles non tabulées dans le fascicule AARN pour cette espèce.";
 const SPECIES=[
  {n:"Escherichia coli",g:"-",tag:"T6",r:[]},
- {n:"Salmonella spp.",g:"-",tag:"T6",r:[]},
- {n:"Shigella spp.",g:"-",tag:"T6",r:[]},
+ {n:"Salmonella spp.",g:"-",tag:"T6",r:[],note:"Pas de R intrinsèque aux β-lactamines. Attention : aminosides, C1G/C2G et céphamycines peuvent paraître actifs in vitro mais sont cliniquement inefficaces — ne pas rendre S (CLSI App B)."},
+ {n:"Shigella spp.",g:"-",tag:"T6",r:[],note:"Pas de R intrinsèque aux β-lactamines. Attention : aminosides, C1G/C2G et céphamycines peuvent paraître actifs in vitro mais sont cliniquement inefficaces — ne pas rendre S (CLSI App B)."},
  {n:"Klebsiella pneumoniae",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Ticarcilline"]},
  {n:"Citrobacter koseri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Ticarcilline"]},
  {n:"Citrobacter freundii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Céfoxitine"]},
@@ -637,7 +637,7 @@ const SPECIES=[
  {n:"Proteus vulgaris",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","C1G","Colistine","Tétracyclines","Tigécycline","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
  {n:"Proteus penneri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","C1G","Colistine","Tétracyclines","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
  {n:"Morganella morganii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Tétracyclines","Tigécycline","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
- {n:"Providencia stuartii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Tétracyclines","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Providencia stuartii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Gentamicine","Tobramycine","Colistine","Tétracyclines","Nitrofurantoïne"],note:"R à gentamicine et tobramycine mais PAS à l'amikacine (CLSI App B). CMI souvent élevées à l'imipénème."},
  {n:"Providencia rettgeri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
  {n:"Yersinia enterocolitica",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","Ticarcilline","C1G"]},
  {n:"Pseudomonas aeruginosa",g:"-",tag:"T7",r:["Aminopénicillines","C1G, C2G","Céfotaxime, ceftriaxone","Kanamycine","Tétracyclines","Chloramphénicol","Triméthoprime"]},
