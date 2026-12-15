@@ -621,7 +621,7 @@ clrEl.onclick=()=>{qEl.value="";activeTab==='germe'?renderList(""):renderNatr(""
 renderList("");renderRail();
 
 /* ===== Résistances naturelles — liste par espèce, cherchable (Tableaux 6–9) ===== */
-const NATR_INTRO="<b>Règles générales des résistances intrinsèques.</b><br><b>Bacilles à Gram −</b> : naturellement R aux <b>glycopeptides</b> (vancomycine, téicoplanine), <b>lincosamides</b> (clindamycine), <b>macrolides</b>, <b>pristinamycine</b>, <b>acide fusidique</b>, <b>daptomycine</b>, <b>linézolide</b> — molécules qui ne franchissent pas la membrane externe.<br><b>Cocci à Gram +</b> (staphylocoques, streptocoques, entérocoques) : R à l'<b>aztréonam</b>, la <b>colistine / polymyxine B</b> et l'<b>acide nalidixique</b> — mais <b>sensibles aux glycopeptides</b>.<br><span style=\"font-size:11px;color:var(--ink-soft)\">Sources : CLSI M100 Ed 36, Appendix B · Standardisation AARN 9ᵉ éd. (Tableaux 6–9).</span>";
+const NATR_INTRO="<b>Règles générales des résistances intrinsèques.</b><br><b>Bacilles à Gram −</b> : naturellement R aux <b>glycopeptides</b> (vancomycine, téicoplanine), <b>lincosamides</b> (clindamycine), <b>macrolides</b>, <b>pristinamycine</b>, <b>acide fusidique</b>, <b>daptomycine</b>, <b>linézolide</b> — molécules qui ne franchissent pas la membrane externe.<br><b>Cocci à Gram +</b> (staphylocoques, streptocoques, entérocoques) : R à l'<b>aztréonam</b>, la <b>colistine / polymyxine B</b> et l'<b>acide nalidixique</b> — mais <b>sensibles aux glycopeptides</b>.<br><span style=\"font-size:11px;color:var(--ink-soft)\">Sources : CLSI M100 Ed 36 (Appendix B) · EUCAST Expected Resistant Phenotypes v1.2 · Standardisation AARN 9ᵉ éd. (Tableaux 6–9).</span>";
 const HORS="Résistances naturelles non tabulées dans le fascicule AARN pour cette espèce.";
 const SPECIES=[
  {n:"Escherichia coli",g:"-",tag:"T6",r:[]},
@@ -656,11 +656,11 @@ const SPECIES=[
  {n:"Enterococcus faecium",g:"+",tag:"T9",r:["Céphalosporines","Aminosides (bas niveau)","Triméthoprime-sulfaméthoxazole (in vivo)"]},
  {n:"Enterococcus gallinarum / casseliflavus",g:"+",tag:"T9",r:["Céphalosporines","Aminosides (bas niveau)","Vancomycine (VanC)","Clindamycine","Quinupristine-dalfopristine","Triméthoprime-sulfaméthoxazole"]},
  {n:"Streptococcus spp.",g:"+",tag:"T9",r:["Aminosides (bas niveau)"],note:"« Bas niveau » : la synergie avec une β-lactamine reste possible en l'absence de haut niveau."},
- {n:"Corynebacterium spp.",g:"+",tag:"—",r:[],hors:1},
- {n:"Haemophilus influenzae",g:"-",tag:"—",r:[],hors:1},
- {n:"Neisseria gonorrhoeae",g:"-",tag:"—",r:[],hors:1},
- {n:"Neisseria meningitidis",g:"-",tag:"—",r:[],hors:1},
- {n:"Vibrio spp.",g:"-",tag:"—",r:[],hors:1}
+ {n:"Corynebacterium spp.",g:"+",tag:"EUCAST",r:["Fosfomycine","Aztréonam","Colistine / polymyxine B","Acide nalidixique"],note:"EUCAST ERP 4.10 (+ règle générale Gram +). Résistances acquises fréquentes (ex. C. jeikeium) non incluses."},
+ {n:"Haemophilus influenzae",g:"-",tag:"EUCAST",r:["Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)","Acide fusidique","Streptogramines (pristinamycine)"],note:"EUCAST ERP 3.1. Pas de R naturelle aux macrolides (azithromycine active)."},
+ {n:"Neisseria gonorrhoeae",g:"-",tag:"EUCAST",r:["Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.3 (Neisseria spp.)."},
+ {n:"Neisseria meningitidis",g:"-",tag:"EUCAST",r:["Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.3 (Neisseria spp.)."},
+ {n:"Vibrio spp.",g:"-",tag:"—",r:[],hors:1,note:"Non tabulé par EUCAST, CLSI ni AARN. Comme tout bacille à Gram −, R attendue aux glycopeptides, lincosamides et molécules ne franchissant pas la membrane externe."}
 ];
 const natrEl=document.getElementById('natr');
 function renderNatr(filter){
