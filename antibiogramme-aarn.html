@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5E1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antibiogramme">
+<link rel="manifest" id="mani">
+<title>Antibiogramme AARN — 9ᵉ éd. 2025</title>
+<style>
+:root{
+  --oxblood:#5E1220; --oxblood-dk:#44101A; --paper:#FBFAF7; --paper-edge:#F0EBE0;
+  --ink:#17161A; --ink-soft:#5a5650; --rule:#E2DBCC; --rule-dk:#CFC6B1;
+  --S:#1C7A54; --Sbg:#E6F2EB; --I:#9A6B12; --Ibg:#F7EFD9; --R:#C0311F; --Rbg:#F8E6E2;
+  --gpos:#5B3B8C; --gneg:#C2185B;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --tab-w:30px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);
+  font-size:16px;line-height:1.45;overflow-x:hidden}
+.app{max-width:560px;margin:0 auto;min-height:100vh;position:relative;
+  box-shadow:0 0 0 1px var(--paper-edge),0 24px 60px -30px rgba(0,0,0,.4);background:var(--paper)}
+
+/* ---------- Masthead ---------- */
+.mast{position:sticky;top:0;z-index:40;background:var(--oxblood);
+  background-image:linear-gradient(180deg,#6a1626,var(--oxblood-dk));
+  color:#F6E9D8;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;
+  border-bottom:3px solid #2b0910}
+.mast .kick{font-family:var(--serif);font-style:italic;font-size:12.5px;letter-spacing:.02em;color:#E7B9A3;opacity:.95}
+.mast h1{font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:-.01em;margin:1px 0 10px;display:flex;align-items:baseline;gap:9px}
+.mast h1 .ed{font-style:italic;font-weight:400;font-size:13px;color:#E7B9A3;letter-spacing:0}
+.srch{position:relative;display:flex;align-items:center}
+.srch svg{position:absolute;left:12px;width:18px;height:18px;stroke:#9c6b5c;pointer-events:none}
+.srch input{width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);
+  background:var(--paper);border:1.5px solid #2b0910;border-radius:9px;
+  padding:12px 38px 12px 38px;outline:none}
+.srch input::placeholder{color:#6f685f}
+.srch .clr{position:absolute;right:8px;width:26px;height:26px;border:none;background:#EAE3D5;border-radius:50%;
+  color:#6a645b;font-size:16px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center}
+.srch .clr.on{display:flex}
+
+/* ---------- Thumb index rail ---------- */
+.rail{position:fixed;top:0;bottom:0;right:0;z-index:30;width:var(--tab-w);
+  display:flex;flex-direction:column;justify-content:center;gap:6px;
+  padding:0;pointer-events:none}
+@media(min-width:600px){.rail{right:calc(50% - 280px)}}
+.rail button{pointer-events:auto;writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  color:#F6E9D8;background:var(--oxblood);border:none;border-right:none;
+  border-radius:7px 0 0 7px;padding:9px 5px;cursor:pointer;
+  box-shadow:-1px 1px 4px rgba(0,0,0,.18);opacity:.82;transition:opacity .15s,transform .15s}
+.rail button:active{transform:translateX(2px)}
+.rail button.on{opacity:1;background:var(--oxblood-dk);padding-right:8px}
+
+/* ---------- List ---------- */
+.list{padding:6px 0 90px}
+.sect{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-soft);padding:16px 20px 6px;background:linear-gradient(180deg,var(--paper),transparent)}
+.entry{display:flex;align-items:center;gap:13px;padding:12px 40px 12px 20px;width:100%;text-align:left;
+  background:none;border:none;border-bottom:1px solid var(--rule);cursor:pointer;font:inherit;color:inherit}
+.entry:active{background:#F3EEE2}
+.gram{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:700;font-size:15px;color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.gram.p{background:var(--gpos)} .gram.n{background:var(--gneg)}
+.entry .nm{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.2;flex:1;min-width:0}
+.entry .nm i{font-style:italic}
+.entry .meta{display:block;font-size:12px;color:var(--ink-soft);margin-top:3px;font-family:var(--sans);font-weight:400;line-height:1.3}
+.entry .cnt{flex:none;font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  background:#EFE9DB;border-radius:20px;padding:2px 9px}
+.empty{padding:50px 24px;text-align:center;color:var(--ink-soft);font-style:italic;font-family:var(--serif)}
+
+/* ---------- Detail ---------- */
+.detail{position:fixed;inset:0;z-index:50;background:var(--paper);max-width:560px;margin:0 auto;
+  overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.3,.7,.2,1);
+  box-shadow:0 0 60px rgba(0,0,0,.3);-webkit-overflow-scrolling:touch}
+.detail.open{transform:translateX(0)}
+.dhead{position:sticky;top:0;z-index:5;background:var(--oxblood);background-image:linear-gradient(180deg,#6a1626,var(--oxblood-dk));
+  color:#F6E9D8;padding:calc(env(safe-area-inset-top) + 10px) 18px 14px;border-bottom:3px solid #2b0910}
+.dhead .top{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.back{flex:none;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border:none;
+  color:#F6E9D8;font-family:var(--sans);font-size:13.5px;font-weight:600;border-radius:8px;padding:8px 12px 8px 8px;cursor:pointer}
+.back:active{background:rgba(255,255,255,.22)}
+.back svg{width:17px;height:17px;stroke:#F6E9D8}
+.dhead h2{font-family:var(--serif);font-size:23px;font-weight:700;font-style:italic;line-height:1.1;margin:0;display:flex;gap:10px;align-items:baseline}
+.dhead .gram{width:26px;height:26px;font-size:13px;align-self:center}
+.dhead .src{font-family:var(--serif);font-style:italic;font-size:12px;color:#E7B9A3;margin-top:7px}
+
+.tech{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule-dk);border-bottom:1px solid var(--rule-dk)}
+.tech div{flex:1 1 33%;min-width:120px;background:var(--paper);padding:10px 14px}
+.tech .k{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.tech .v{font-family:var(--serif);font-size:14px;font-weight:700;margin-top:2px;line-height:1.25}
+
+.natR{margin:14px 16px 4px;padding:11px 14px;background:var(--Rbg);border:1px solid #E7C3BB;border-radius:9px;font-size:13px;line-height:1.4}
+.natR b{color:var(--R);font-weight:700;display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+
+.abxhead{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-soft);padding:16px 18px 2px}
+.abxhead span{font-weight:400;font-style:italic;font-family:var(--serif);text-transform:none;letter-spacing:0;font-size:12px}
+.abx{list-style:none;margin:0;padding:0 0 100px}
+.ab{border-bottom:1px solid var(--rule);padding:12px 16px 14px}
+.ab .r1{display:flex;align-items:baseline;gap:8px}
+.ab .an{font-family:var(--serif);font-size:16px;font-weight:700;flex:1;line-height:1.2}
+.ab .aa{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.ab .ch{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);background:#EFE9DB;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.ab .cmt{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.35}
+
+/* millimetre scale */
+.scale{margin:11px 0 2px;cursor:pointer}
+.track{position:relative;height:26px;border-radius:5px;overflow:hidden;display:flex;
+  box-shadow:inset 0 0 0 1px var(--rule-dk);font-family:var(--mono);font-size:10px;font-weight:700}
+.zone{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;min-width:0}
+.zone.r{background:var(--R)} .zone.i{background:var(--I)} .zone.s{background:var(--S)}
+.zone.none{background:#CBC1AD;color:#4a463f}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-top:3px}
+.pin{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--paper);transition:left .32s cubic-bezier(.3,.7,.2,1)}
+.pin::after{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:var(--ink)}
+
+.inp{margin-top:10px;display:none;align-items:center;gap:10px;flex-wrap:wrap}
+.inp.on{display:flex}
+.inp label{font-size:12px;color:var(--ink-soft)}
+.inp input{font-family:var(--mono);font-size:17px;width:78px;text-align:center;padding:8px;border:1.5px solid var(--rule-dk);border-radius:8px;background:#fff;outline:none}
+.inp input:focus{border-color:var(--oxblood)}
+.inp .unit{font-size:12px;color:var(--ink-soft);margin-left:-5px}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;border-radius:8px;padding:6px 12px}
+.verdict .lt{font-family:var(--serif);font-size:19px;font-weight:700;font-style:italic;width:22px;text-align:center}
+.verdict.S{background:var(--Sbg);color:var(--S)} .verdict.I{background:var(--Ibg);color:var(--I)}
+.verdict.R{background:var(--Rbg);color:var(--R)} .verdict.Q{background:#ECE7DA;color:var(--ink-soft)}
+
+.cmionly{margin-top:9px;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-soft);
+  background:#F1ECE0;border-left:3px solid var(--rule-dk);padding:8px 12px;border-radius:0 6px 6px 0}
+.cmionly b{font-style:normal;color:var(--ink)}
+.tap{font-size:11.5px;color:#6a645b;font-style:italic;font-family:var(--serif);margin-top:5px}
+.tap::before{content:"✎ ";font-style:normal;color:var(--oxblood)}
+
+/* segmented nav */
+.seg{position:sticky;top:0;z-index:38;display:flex;gap:0;background:var(--paper);border-bottom:1px solid var(--rule-dk);box-shadow:0 1px 0 var(--rule)}
+.seg button{flex:1;font-family:var(--sans);font-size:13.5px;font-weight:700;letter-spacing:.01em;
+  color:var(--ink-soft);background:none;border:none;padding:13px 8px 11px;cursor:pointer;position:relative}
+.seg button.on{color:var(--oxblood)}
+.seg button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;background:var(--oxblood);border-radius:3px 3px 0 0}
+
+/* natural resistances section */
+.nr{padding:6px 0 90px}
+.nr .note{margin:12px 16px;padding:11px 14px;background:#F1ECE0;border-left:3px solid var(--oxblood);
+  border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.45;color:var(--ink-soft)}
+.nr .note b{color:var(--ink)}
+.nrsp{padding:12px 18px;border-bottom:1px solid var(--rule)}
+.nrsp .r1{display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.nrsp .nm{font-family:var(--serif);font-style:italic;font-size:16px;font-weight:700;line-height:1.15}
+.srctag{margin-left:auto;font-family:var(--mono);font-size:10px;color:#6f685f;background:#F1ECE0;border:1px solid var(--rule);border-radius:5px;padding:1px 6px;flex-shrink:0}
+.hors{font-family:var(--serif);font-style:italic;font-size:12.5px;color:var(--ink-soft);line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--sans);font-size:12.5px;background:var(--Rbg);color:var(--R);
+  border:1px solid #E7C3BB;border-radius:7px;padding:3px 9px;font-weight:600}
+.wild{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--S);display:flex;align-items:center;gap:7px}
+.wild::before{content:"✓";font-style:normal;font-weight:700}
+.nrnote{font-size:11.5px;color:var(--ink-soft);margin-top:6px;font-style:italic}
+.nr .src{font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft);padding:2px 18px 10px}
+/* ---------- Theme toggle ---------- */
+.themebtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:41;
+  width:32px;height:32px;border:1px solid #2b0910;border-radius:50%;background:rgba(0,0,0,.18);
+  color:#F6E9D8;font-size:16px;line-height:1;cursor:pointer;padding:0}
+/* ---------- Lecture interprétative ---------- */
+.lect{list-style:none;margin:0 0 4px;padding:0}
+.lect li{font-family:var(--serif);font-size:14px;line-height:1.4;color:var(--ink);
+  padding:10px 18px 10px 32px;border-bottom:1px solid var(--rule);position:relative}
+.lect li::before{content:"⚑";position:absolute;left:14px;color:var(--I);font-size:12px}
+.lect b{font-weight:700}
+/* ---------- Lien résistances naturelles ---------- */
+.nrlink{display:block;width:calc(100% - 36px);margin:14px 18px 26px;padding:13px 16px;
+  font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;cursor:pointer;
+  color:var(--oxblood);background:var(--paper);border:1.5px solid var(--rule-dk);border-radius:10px}
+/* ---------- Dark theme ---------- */
+html[data-theme=dark]{
+  --paper:#1b1a17; --paper-edge:#121110; --ink:#ece7dd; --ink-soft:#a79f90;
+  --rule:#34312a; --rule-dk:#49453b;
+  --S:#5fcf9a; --Sbg:#15271d; --I:#dba93f; --Ibg:#2c2512; --R:#f0897a; --Rbg:#331a16;
+  --gpos:#a98fd6; --gneg:#e56a99;
+}
+html[data-theme=dark] .chip{border-color:#5a3330}
+html[data-theme=dark] .srch input{background:#26241f}
+html[data-theme=dark] .nrlink{background:#26241f}
+html[data-theme=dark] .cnt,html[data-theme=dark] .srctag{background:#2a2720;color:#a79f90;border-color:#3a362d}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="mast">
+    <div class="kick">Réseau algérien de surveillance — AARN</div>
+    <button id="themeBtn" class="themebtn" aria-label="Basculer le thème">◐</button>
+    <h1>Antibiogramme <span class="ed">9ᵉ éd. 2025</span></h1>
+    <div class="srch">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input id="q" placeholder="Chercher un germe…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="clr" id="clr" aria-label="Effacer">×</button>
+    </div>
+  </div>
+  <div class="seg">
+    <button id="tabGerme" class="on">Germes</button>
+    <button id="tabNatr">Résistances naturelles</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="nr" id="natr" style="display:none"></div>
+  <nav class="rail" id="rail"></nav>
+</div>
+
+<div class="detail" id="detail" aria-hidden="true"></div>
+
+<script>
+/* ===== Données AARN 9e éd. 2025 — dia:{r,s} R si ≤r, S si ≥s, I entre ; {s} seul = S si ≥s. cmiOnly = diffusion non validée ===== */
+const DATA=[
+{id:"entero",nm:"Enterobacterales",gram:"-",gp:"Bacille Gram négatif — entérobactérie",fam:"BGN",alias:"e. coli escherichia klebsiella enterobacter citrobacter serratia proteus morganella providencia entérobactérie coli pneumoniae",
+ src:"Table de lecture 1 — CLSI M100 35ᵉ éd. (Salmonella/Shigella exclus).",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"Selon l'espèce : Klebsiella (AMP, TIC) ; Citrobacter freundii / Enterobacter / Serratia (AMP, AMC, C1G, FOX) ; Serratia (+ COL, NIT) ; Proteus / Morganella / Providencia (COL, NIT, TCY selon l'espèce).",
+ lect:[
+  "<b>BLSE</b> : image de synergie entre une C3G/l'aztréonam et l'ac. clavulanique → suspecter une β-lactamase à spectre étendu. Rendre selon la CMI ; signaler (hygiène / épidémiologie).",
+  "<b>Céphalosporinase AmpC</b> (Enterobacter, Serratia, Citrobacter freundii, Morganella) : risque d'échec des C3G même rendues S — à surveiller.",
+  "<b>Carbapénémase</b> : sensibilité diminuée à l'ertapénème ou au méropénème → test de confirmation (Carba NP / immunochromatographie)."
+ ],
+ abx:[
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{r:13,s:17},cmi:"R≥32 · S≤8",cmt:"Réponse valable pour l'amoxicilline."},
+  {n:"Amoxicilline + ac. clavulanique",a:"AMC",c:"20/10 µg",dia:{r:13,s:18},cmi:"R≥32/16 · S≤8/4"},
+  {n:"Pipéracilline + tazobactam",a:"TAZ",c:"100/10 µg",dia:{r:20,s:25},cmi:"R≥128/4 · S≤16/4"},
+  {n:"Céfazoline",a:"CZO",c:"30 µg",dia:{r:19,s:23},cmi:"R≥8 · S≤2",cmt:"Posologie 2 g/8 h."},
+  {n:"Céfazoline (ITU non compliquée)",a:"CZO",c:"30 µg",dia:{r:14,s:15},cmi:"R≥32 · S≤16",cmt:"Prédit céfaclor, céfpodoxime, céfuroxime axétil, céfalexine (E. coli, K. pneumoniae, P. mirabilis)."},
+  {n:"Céfoxitine",a:"FOX",c:"30 µg",dia:{r:14,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Céfotaxime",a:"CTX",c:"30 µg",dia:{r:22,s:26},cmi:"R≥4 · S≤1",cmt:"Posologie 1 g/8 h."},
+  {n:"Ceftriaxone",a:"CRO",c:"30 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Ceftazidime + avibactam",a:"CZA",c:"30/20 µg",dia:{r:20,s:21},cmi:"R≥16/4 · S≤8/4"},
+  {n:"Ceftolozane + tazobactam",a:"C/T",c:"30/10 µg",dia:{r:18,s:22},cmi:"R≥8/4 · S≤2/4"},
+  {n:"Aztréonam",a:"ATM",c:"30 µg",dia:{r:17,s:21},cmi:"R≥16 · S≤4",cmt:"Posologie 1 g/8 h."},
+  {n:"Imipénème",a:"IPM",c:"10 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Méropénème",a:"MER",c:"10 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Ertapénème",a:"ERT",c:"10 µg",dia:{r:18,s:22},cmi:"R≥2 · S≤0,5"},
+  {n:"Amikacine",a:"AMK",c:"30 µg",dia:{r:16,s:20},cmi:"R≥16 · S≤4"},
+  {n:"Gentamicine",a:"GEN",c:"10 µg",dia:{r:14,s:18},cmi:"R≥8 · S≤2"},
+  {n:"Acide nalidixique",a:"NAL",c:"30 µg",dia:{r:13,s:19},cmi:"R≥32 · S≤16"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:21,s:26},cmi:"R≥1 · S≤0,25"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:12,s:18},cmi:"R≥32 · S≤8",cmt:"Non reporté pour les souches urinaires."},
+  {n:"Colistine",a:"COL",c:"CMI",cmiOnly:1,cmi:"R>2 · S≤2",cmt:"CMI par microdilution / CBDE / CAT. Disque et E-test interdits (EUCAST)."},
+  {n:"Furanes (nitrofurantoïne)",a:"NIT",c:"300 µg",dia:{r:14,s:17},cmi:"R≥128 · S≤32"},
+  {n:"Fosfomycine",a:"FOS",c:"200 µg",dia:{r:12,s:16},cmi:"R≥256 · S≤64",cmt:"E. coli urinaire ; milieu + glucose-6-phosphate."},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"}
+ ]},
+
+{id:"salmo",nm:"Salmonella / Shigella",gram:"-",gp:"Bacille Gram négatif — entérobactérie",fam:"BGN",alias:"salmonella shigella typhi",
+ src:"Table de lecture 2 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"Pas de résistance naturelle notable (céphalosporinase absente).",
+ abx:[
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{r:13,s:17},cmi:"R≥32 · S≤8",cmt:"Valable pour l'amoxicilline."},
+  {n:"Céfotaxime",a:"CTX",c:"30 µg",dia:{r:22,s:26},cmi:"R≥4 · S≤1"},
+  {n:"Ceftriaxone",a:"CRO",c:"30 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Imipénème",a:"IPM",c:"10 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Méropénème",a:"MER",c:"10 µg",dia:{r:19,s:23},cmi:"R≥4 · S≤1"},
+  {n:"Ertapénème",a:"ERT",c:"10 µg",dia:{r:18,s:22},cmi:"R≥2 · S≤0,5"},
+  {n:"Ciprofloxacine (Salmonella)",a:"CIP",c:"5 µg",dia:{r:20,s:31},cmi:"R≥1 · S≤0,06"},
+  {n:"Ciprofloxacine (Shigella)",a:"CIP",c:"5 µg",dia:{r:21,s:26},cmi:"R≥1 · S≤0,25"},
+  {n:"Péfloxacine (Salmonella)",a:"PEF",c:"5 µg",dia:{r:23,s:24},cmt:"Dépistage de la résistance à la ciprofloxacine."},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:12,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"},
+  {n:"Azithromycine (S. Typhi)",a:"AZM",c:"15 µg",dia:{r:12,s:13},cmi:"R≥32 · S≤16"},
+  {n:"Azithromycine (Shigella)",a:"AZM",c:"15 µg",dia:{r:10,s:16},cmi:"R≥32 · S≤8"}
+ ]},
+
+{id:"pyo",nm:"Pseudomonas aeruginosa",gram:"-",gp:"Bacille Gram négatif non fermentaire",fam:"BGN",alias:"pseudomonas aeruginosa pyo bgnnf",
+ src:"Table de lecture 3 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"Aminopénicillines, C1G et C2G, céfotaxime, ceftriaxone, kanamycine, tétracyclines, chloramphénicol, triméthoprime.",
+ abx:[
+  {n:"Ticarcilline + ac. clavulanique",a:"TCC",c:"75/10 µg",dia:{r:15,s:24},cmi:"R≥128/2 · S≤16/2"},
+  {n:"Pipéracilline",a:"PIP",c:"100 µg",dia:{r:17,s:22},cmi:"R≥64 · S≤16"},
+  {n:"Pipéracilline + tazobactam",a:"TAZ",c:"100/10 µg",dia:{r:17,s:22},cmi:"R≥64/4 · S≤16/4"},
+  {n:"Ceftazidime",a:"CAZ",c:"30 µg",dia:{r:14,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Aztréonam",a:"ATM",c:"30 µg",dia:{r:15,s:22},cmi:"R≥32 · S≤8"},
+  {n:"Imipénème",a:"IPM",c:"10 µg",dia:{r:15,s:19},cmi:"R≥8 · S≤2",cmt:"Si R ou I → recherche de carbapénèmase."},
+  {n:"Méropénème",a:"MER",c:"10 µg",dia:{r:15,s:19},cmi:"R≥8 · S≤2"},
+  {n:"Ceftolozane + tazobactam",a:"C/T",c:"30/10 µg",dia:{r:16,s:21},cmi:"R≥16/4 · S≤4/4"},
+  {n:"Ceftazidime + avibactam",a:"CZA",c:"30/20 µg",dia:{r:17,s:22},cmi:"R≥64/4 · S≤16/4"},
+  {n:"Amikacine",a:"AMK",c:"30 µg",dia:{r:14,s:17},cmi:"R≥64 · S≤16"},
+  {n:"Tobramycine",a:"TOB",c:"10 µg",dia:{r:12,s:19},cmi:"R≥4 · S≤1"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:18,s:25},cmi:"R≥2 · S≤0,5"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:14,s:22},cmi:"R≥4 · S≤1"},
+  {n:"Colistine",a:"COL",c:"CMI",cmiOnly:1,cmi:"R>4 · S≤4",cmt:"CMI par microdilution / CBDE / CAT. Disque et E-test interdits (EUCAST)."}
+ ]},
+
+{id:"acineto",nm:"Acinetobacter spp.",gram:"-",gp:"Bacille Gram négatif non fermentaire",fam:"BGN",alias:"acinetobacter baumannii bgnnf",
+ src:"Table de lecture 4 — CLSI M100 35ᵉ/34ᵉ éd. ; EUCAST 2025.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"Aminopénicillines, C1G et C2G, fosfomycine, triméthoprime, furanes.",
+ abx:[
+  {n:"Ticarcilline + ac. clavulanique",a:"TCC",c:"75/10 µg",dia:{r:14,s:20},cmi:"R≥128/2 · S≤16/2"},
+  {n:"Pipéracilline",a:"PIP",c:"100 µg",dia:{r:17,s:21},cmi:"R≥128 · S≤16"},
+  {n:"Pipéracilline + tazobactam",a:"TAZ",c:"100/10 µg",dia:{r:17,s:21},cmi:"R≥128/4 · S≤16/4"},
+  {n:"Ceftazidime",a:"CAZ",c:"30 µg",dia:{r:14,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Imipénème",a:"IPM",c:"10 µg",dia:{r:18,s:22},cmi:"R≥8 · S≤2"},
+  {n:"Méropénème",a:"MER",c:"10 µg",dia:{r:14,s:18},cmi:"R≥8 · S≤2"},
+  {n:"Amikacine",a:"AMK",c:"30 µg",dia:{r:16,s:20},cmi:"R≥32 · S≤8"},
+  {n:"Gentamicine",a:"GEN",c:"10 µg",dia:{r:13,s:19},cmi:"R≥8 · S≤2"},
+  {n:"Tobramycine",a:"TOB",c:"10 µg",dia:{r:12,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:15,s:21},cmi:"R≥4 · S≤1"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Doxycycline",a:"DOX",c:"30 µg",dia:{r:9,s:13},cmi:"R≥16 · S≤4",cmt:"EUCAST 2025."},
+  {n:"Minocycline",a:"MNO",c:"30 µg",dia:{r:17,s:22},cmi:"R≥16 · S≤4"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"},
+  {n:"Colistine",a:"COL",c:"CMI",cmiOnly:1,cmi:"S≤2 · R>2",cmt:"Microdilution seule. CBDE/CAT/disque/E-test interdits."}
+ ]},
+
+{id:"steno",nm:"Stenotrophomonas maltophilia",gram:"-",gp:"Bacille Gram négatif non fermentaire",fam:"BGN",alias:"stenotrophomonas maltophilia bgnnf",
+ src:"Table de lecture 5 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"Ticarcilline, C3G, imipénème, méropénème, ertapénème, fosfomycine (naturellement multirésistant).",
+ abx:[
+  {n:"Ticarcilline + ac. clavulanique",a:"TCC",c:"CMI",cmiOnly:1,cmi:"R≥128/2 · S≤16/2"},
+  {n:"Minocycline",a:"MNO",c:"30 µg",dia:{r:20,s:26},cmi:"R≥4 · S≤1",cmt:"Valable pour tétracycline et doxycycline."},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"},
+  {n:"Chloramphénicol",a:"CHL",c:"CMI",cmiOnly:1,cmi:"R≥32 · S≤8",cmt:"Non reporté pour les souches urinaires."}
+ ]},
+
+{id:"staph",nm:"Staphylococcus spp.",gram:"+",gp:"Cocci Gram positif",fam:"CGP",alias:"staphylococcus aureus epidermidis scn sarm staph coagulase",
+ src:"Table de lecture 6 — CLSI M100 35ᵉ éd. ; EUCAST 2025.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h (prolonger OXA/FOX, VAN/TEC) · 35 °C",
+ natR:"Aztréonam, quinolones (bas niveau), colistine (cocci Gram +). S. saprophyticus : novobiocine, fosfomycine, ac. fusidique. S. cohnii / S. xylosus : novobiocine. S. capitis : fosfomycine.",
+ lect:[
+  "<b>Méticillinorésistance</b> : la <b>céfoxitine</b> est le marqueur. FOX-R → <b>SARM</b> : rendre <b>R à toutes les β-lactamines</b> (sauf céphalosporines anti-SARM, ex. ceftaroline).",
+  "<b>D-test</b> : érythromycine-R + clindamycine-S apparente → résistance <b>MLSb inductible</b> ; si D-test positif, rendre la <b>clindamycine R</b>.",
+  "<b>Glycopeptides</b> (vancomycine, teicoplanine) : CMI uniquement — pas de diffusion."
+ ],
+ abx:[
+  {n:"Pénicilline",a:"PEN",c:"10 UI",dia:{r:28,s:29},cmi:"R≥0,25 · S≤0,12",cmt:"Test β-lactamase pour les cas douteux. Valable pour AMP, TIC, PIP."},
+  {n:"Oxacilline (S. aureus, S. lugdunensis)",a:"OXA",c:"CMI",cmiOnly:1,cmi:"R≥4 · S≤2"},
+  {n:"Céfoxitine (S. aureus, S. lugdunensis)",a:"FOX",c:"30 µg",dia:{r:21,s:22},cmi:"R≥8 · S≤4",cmt:"Dépistage de la résistance à la méticilline (SARM). Disque d'oxacilline non fiable."},
+  {n:"Oxacilline (autres staphylocoques)",a:"OXA",c:"CMI",cmiOnly:1,cmi:"R≥1 · S≤0,5"},
+  {n:"Céfoxitine (SCN sauf S. aureus/lugdunensis…)",a:"FOX",c:"30 µg",dia:{r:24,s:25},cmt:"Dépistage méticilline chez les SCN."},
+  {n:"Ceftaroline",a:"CPT",c:"30 µg",dia:{r:19,s:25},cmi:"R≥8 · S≤1",cmt:"Zone 20–24 mm = sensible dose-dépendant (SDD)."},
+  {n:"Gentamicine",a:"GEN",c:"10 µg",dia:{r:12,s:15},cmi:"R≥16 · S≤4",cmt:"Souche GEN-R = R à tous les aminosides sauf streptomycine."},
+  {n:"Érythromycine",a:"ERY",c:"15 µg",dia:{r:13,s:23},cmi:"R≥8 · S≤0,5",cmt:"Rechercher résistance inductible (D-test) avec clindamycine."},
+  {n:"Clindamycine",a:"CLI",c:"2 µg",dia:{r:14,s:21},cmi:"R≥4 · S≤0,5"},
+  {n:"Vancomycine (S. aureus)",a:"VAN",c:"CMI",cmiOnly:1,cmi:"R≥16 · S≤2",cmt:"CMI obligatoire : le disque ne différencie pas S/I/R."},
+  {n:"Vancomycine (SOSA)",a:"VAN",c:"CMI",cmiOnly:1,cmi:"R≥32 · S≤4"},
+  {n:"Teicoplanine",a:"TEC",c:"CMI",cmiOnly:1,cmi:"R≥32 · S≤8"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:15,s:21},cmi:"R≥4 · S≤1"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"},
+  {n:"Rifampicine",a:"RIF",c:"5 µg",dia:{r:16,s:20},cmi:"R≥4 · S≤1"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:14,s:19},cmi:"R≥16 · S≤4",cmt:"TCY-S = S à doxycycline et minocycline."},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:12,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Quinupristine-dalfopristine",a:"QDA",c:"15 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1",cmt:"Souche R → reportée à la pristinamycine."},
+  {n:"Linézolide",a:"LNZ",c:"30 µg",dia:{r:22,s:26},cmi:"R≥8 · S≤16"},
+  {n:"Acide fusidique",a:"FUS",c:"10 µg",dia:{s:24},cmi:"R>1 · S≤1",cmt:"EUCAST : S si ≥ 24 mm."},
+  {n:"Fosfomycine IV",a:"FOS",c:"200 µg",dia:{s:23},cmi:"R>32 · S≤32",cmt:"EUCAST : S si ≥ 23 mm. CMI de référence : gélose + glucose-6-phosphate."}
+ ]},
+
+{id:"entcoc",nm:"Enterococcus spp.",gram:"+",gp:"Cocci Gram positif",fam:"CGP",alias:"enterococcus faecalis faecium entérocoque erg",
+ src:"Table de lecture 7 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C (vancomycine : 24 h précises)",
+ natR:"Céphalosporines, aztréonam, quinolones, colistine, SXT (in vivo), bas niveau aminosides. E. faecium : plus résistant. E. gallinarum/casseliflavus : vancomycine (VanC).",
+ lect:[
+  "<b>Aminosides</b> : seul le <b>haut niveau</b> de résistance (gentamicine 500 µg, streptomycine 300 µg) abolit la synergie avec une β-lactamine. Le bas niveau est naturel.",
+  "Céphalosporines, clindamycine, SXT et aminosides seuls : <b>inactifs in vivo</b> — ne jamais rendre S.",
+  "<b>Vancomycine</b> : CMI ; dépister les entérocoques résistants (ERG, vanA / vanB)."
+ ],
+ abx:[
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{r:16,s:17},cmi:"R≥16 · S≤8",cmt:"Valable pour l'amoxicilline."},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:14,s:19},cmi:"R≥16 · S≤4",cmt:"Valable pour la doxycycline."},
+  {n:"Vancomycine",a:"VAN",c:"30 µg",dia:{r:14,s:17},cmi:"R≥32 · S≤4",cmt:"Incubation 24 h. Confirmer par CMI si R/I ou screening +."},
+  {n:"Teicoplanine",a:"TEC",c:"30 µg",dia:{r:10,s:14},cmi:"R≥32 · S≤8"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:15,s:21},cmi:"R≥4 · S≤1"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Érythromycine",a:"ERY",c:"15 µg",dia:{r:13,s:23},cmi:"R≥8 · S≤0,5"},
+  {n:"Furanes (nitrofurantoïne)",a:"NIT",c:"300 µg",dia:{r:14,s:17},cmi:"R≥128 · S≤32"},
+  {n:"Rifampicine",a:"RIF",c:"5 µg",dia:{r:16,s:20},cmi:"R≥4 · S≤1"},
+  {n:"Fosfomycine",a:"FOS",c:"200 µg",dia:{r:12,s:16},cmi:"R≥256 · S≤64",cmt:"E. faecalis urinaire."},
+  {n:"Quinupristine-dalfopristine",a:"QDA",c:"15 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1",cmt:"E. faecium seulement (E. faecalis naturellement R)."},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:12,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Tigécycline",a:"TGC",c:"15 µg",dia:{r:19,s:20},cmi:"R>0,5 · S≤0,5",cmt:"EUCAST. En cas de multirésistance."},
+  {n:"Linézolide",a:"LNZ",c:"30 µg",dia:{r:20,s:23},cmi:"R≥8 · S≤2"}
+ ]},
+
+{id:"coryne",nm:"Corynebacterium spp.",gram:"+",gp:"Bacille Gram positif (C. diphtheriae inclus)",fam:"CGP",alias:"corynebacterium diphtheriae diphterie coryne bacille gram positif",
+ src:"Table de lecture 22 — CLSI M45 3ᵉ éd. — CMI uniquement.",
+ milieu:"MH liquide ajusté en cations + 2,5–5 % sang de cheval lysé",inoc:"0,5 McFarland",incub:"24–48 h · 35 °C · air",
+ natR:"—",
+ abx:[
+  {n:"Pénicilline",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 0,25–2 · S≤0,12"},
+  {n:"Céfotaxime",a:"CTX",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 2 · S≤1"},
+  {n:"Ceftriaxone",a:"CRO",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 2 · S≤1"},
+  {n:"Gentamicine",a:"GEN",c:"CMI",cmiOnly:1,cmi:"R≥16 · I 8 · S≤4"},
+  {n:"Érythromycine",a:"ERY",c:"CMI",cmiOnly:1,cmi:"R≥2 · I 1 · S≤0,5"},
+  {n:"Clindamycine",a:"CLI",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 1–2 · S≤0,5"},
+  {n:"Quinupristine-dalfopristine",a:"QDA",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 2 · S≤1"},
+  {n:"Ciprofloxacine",a:"CIP",c:"CMI",cmiOnly:1,cmi:"R≥4 · I 2 · S≤1"},
+  {n:"Tétracycline",a:"TCY",c:"CMI",cmiOnly:1,cmi:"R≥16 · I 8 · S≤4"},
+  {n:"Doxycycline",a:"DOX",c:"CMI",cmiOnly:1,cmi:"R≥16 · I 8 · S≤4"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"CMI",cmiOnly:1,cmi:"R≥4/76 · S≤2/38"},
+  {n:"Vancomycine",a:"VAN",c:"CMI",cmiOnly:1,cmi:"S≤2",cmt:"Les souches non sensibles doivent être confirmées (identification + CMI)."}
+ ]},
+
+{id:"vibrio",nm:"Vibrio spp.",gram:"-",gp:"Bacille Gram négatif",fam:"BGN",alias:"vibrio cholerae",
+ src:"Table de lecture 8 — CLSI M45 3ᵉ éd.",
+ milieu:"Mueller-Hinton",inoc:"0,5 McFarland",incub:"18 h · 35 °C · air",
+ natR:"—",
+ abx:[
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{r:13,s:17},cmi:"R≥32 · S≤8",cmt:"Valable pour l'amoxicilline."},
+  {n:"Amoxicilline + ac. clavulanique",a:"AMC",c:"20/10 µg",dia:{r:13,s:18},cmi:"R≥32/16 · S≤8/4"},
+  {n:"Céfotaxime",a:"CTX",c:"30 µg",dia:{r:22,s:26},cmi:"R≥4 · S≤1"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:11,s:15},cmi:"R≥16 · S≤4",cmt:"Doxycycline : V. cholerae uniquement."},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤2/38"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:12,s:18},cmi:"R≥32 · S≤8"},
+  {n:"Azithromycine",a:"AZM",c:"CMI",cmiOnly:1,cmi:"S≤2",cmt:"V. cholerae uniquement."},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:15,s:21},cmi:"R≥4 · S≤1"}
+ ]},
+
+{id:"haemo",nm:"Haemophilus influenzae / parainfluenzae",gram:"-",gp:"Bactérie exigeante",fam:"Exigeant",alias:"haemophilus influenzae parainfluenzae blnar exigeant",
+ src:"Table de lecture 9 — CLSI M100 35ᵉ éd. ; EUCAST 2025.",
+ milieu:"HTM (Haemophilus Test Medium)",inoc:"0,5 McFarland",incub:"16–18 h · 35 °C · 5 % CO₂",
+ natR:"—",
+ abx:[
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{r:18,s:22},cmi:"R≥4 · S≤1",cmt:"Valable pour l'amoxicilline. R par β-lactamase TEM fréquente → tester la β-lactamase."},
+  {n:"Amoxicilline + ac. clavulanique",a:"AMC",c:"CMI",cmiOnly:1,cmi:"R≥8/4 · S≤2/1"},
+  {n:"Céfotaxime ou ceftriaxone",a:"CTX",c:"30 µg",dia:{s:26},cmi:"S≤2"},
+  {n:"Ampicilline (dépistage BLNAR)",a:"AMP",c:"2 µg",dia:{r:17,s:18},cmi:"R>1 · S≤1",cmt:"EUCAST. Voir tests complémentaires BLNAR."},
+  {n:"Acide nalidixique (dépistage)",a:"NAL",c:"30 µg",dia:{r:22,s:23},cmt:"EUCAST. Sensibilité diminuée aux fluoroquinolones si R."},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{s:21},cmi:"S≤1"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{s:17},cmi:"S≤2"},
+  {n:"Azithromycine",a:"AZM",c:"15 µg",dia:{s:12},cmi:"S≤4"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:25,s:29},cmi:"R≥8 · S≤2"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:25,s:29},cmi:"R≥8 · S≤2",cmt:"Valable pour la doxycycline."},
+  {n:"Rifampicine",a:"RIF",c:"5 µg",dia:{r:16,s:20},cmi:"R≥4 · S≤1"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:10,s:16},cmi:"R≥4/76 · S≤0,5/9,5"}
+ ]},
+
+{id:"viridans",nm:"Streptococcus groupe viridans",gram:"+",gp:"Cocci Gram + — viridans (groupe anginosus/milleri inclus)",fam:"CGP",alias:"streptococcus viridans oral anginosus constellatus intermedius milleri mitis sanguinis salivarius",
+ src:"Table de lecture 10 — CLSI M100 35ᵉ éd. ; EUCAST 2025. S'applique au groupe anginosus (milleri).",
+ milieu:"Mueller-Hinton + 5 % sang de mouton",inoc:"0,5 McFarland",incub:"20–24 h · 35 °C · 5 % CO₂",
+ natR:"Aztréonam, aminosides (bas niveau).",
+ abx:[
+  {n:"Pénicilline",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥4 · S≤0,12",cmt:"Ne pas tester le disque. Déterminer la CMI."},
+  {n:"Ampicilline",a:"AMP",c:"CMI",cmiOnly:1,cmi:"R≥8 · S≤0,25"},
+  {n:"Céfotaxime",a:"CTX",c:"30 µg",dia:{r:25,s:28},cmi:"R≥4 · S≤1"},
+  {n:"Gentamicine (HNR)",a:"GEN",c:"CMI",cmiOnly:1,cmi:"CMI >128 = HNR acquis",cmt:"CMI ≤128 = souche sauvage, synergie possible."},
+  {n:"Érythromycine",a:"ERY",c:"15 µg",dia:{r:15,s:21},cmi:"R≥1 · S≤0,25"},
+  {n:"Clindamycine",a:"CLI",c:"2 µg",dia:{r:15,s:19},cmi:"R≥1 · S≤0,25"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:18,s:23},cmi:"R≥8 · S≤2",cmt:"Valable pour doxycycline et minocycline."},
+  {n:"Vancomycine",a:"VAN",c:"30 µg",dia:{s:17},cmi:"S≤1",cmt:"CMI dans les infections sévères."},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:17,s:21},cmi:"R≥16 · S≤4"},
+  {n:"Quinupristine-dalfopristine",a:"QDA",c:"15 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1"},
+  {n:"Ofloxacine",a:"OFX",c:"5 µg",dia:{r:12,s:16},cmi:"R≥8 · S≤2"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"}
+ ]},
+
+{id:"strepbh",nm:"Streptococcus β-hémolytiques",gram:"+",gp:"Cocci Gram positif — streptocoque",fam:"CGP",alias:"streptococcus pyogenes agalactiae groupe a b c g hémolytique",
+ src:"Table de lecture 11 — CLSI M100 35ᵉ éd. ; CA-SFM 2023.",
+ milieu:"Mueller-Hinton + 5 % sang de mouton",inoc:"0,5 McFarland",incub:"20–24 h · 35 °C · 5 % CO₂",
+ natR:"Aztréonam, aminosides (bas niveau).",
+ abx:[
+  {n:"Pénicilline",a:"PEN",c:"10 UI",dia:{s:24},cmi:"S≤0,12"},
+  {n:"Ampicilline",a:"AMP",c:"10 µg",dia:{s:24},cmi:"S≤0,25"},
+  {n:"Érythromycine",a:"ERY",c:"15 µg",dia:{r:15,s:21},cmi:"R≥1 · S≤0,25",cmt:"D-test avec clindamycine (résistance inductible)."},
+  {n:"Clindamycine",a:"CLI",c:"2 µg",dia:{r:15,s:19},cmi:"R≥1 · S≤0,25"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:18,s:23},cmi:"R≥8 · S≤2"},
+  {n:"Ofloxacine",a:"OFX",c:"5 µg",dia:{r:12,s:16},cmi:"R≥8 · S≤2"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Vancomycine",a:"VAN",c:"30 µg",dia:{s:17},cmi:"S≤1"},
+  {n:"Quinupristine-dalfopristine (S. pyogenes)",a:"QDA",c:"15 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:17,s:21},cmi:"R≥16 · S≤4"},
+  {n:"Gentamicine (HNR)",a:"GEH",c:"500 µg",dia:{r:16,s:17},cmi:"R>250 · S≤250",cmt:"CA-SFM. ≥17 mm = bas niveau, synergie possible."}
+ ]},
+
+{id:"pneumo",nm:"Streptococcus pneumoniae",gram:"+",gp:"Cocci Gram positif — streptocoque",fam:"CGP",alias:"streptococcus pneumoniae pneumocoque psdp",
+ src:"Table de lecture 12 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton + 5 % sang de mouton",inoc:"0,5 McFarland",incub:"20–24 h · 35 °C · 5 % CO₂",
+ natR:"Aztréonam, aminosides (bas niveau).",
+ lect:[
+  "<b>Dépistage pénicilline</b> : oxacilline 1 µg. Zone <b>≥ 20 mm</b> → pénicilline-S. Zone <b>< 20 mm</b> → déterminer la CMI de la pénicilline et du céfotaxime / ceftriaxone.",
+  "Les seuils de pénicilline et de C3G <b>diffèrent selon le site</b> : méningé vs non méningé."
+ ],
+ abx:[
+  {n:"Pénicilline parentérale (hors méningite)",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥8 · S≤2"},
+  {n:"Pénicilline parentérale (méningite)",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥0,12 · S≤0,06"},
+  {n:"Pénicilline orale",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥2 · S≤0,06"},
+  {n:"Oxacilline (dépistage PSDP)",a:"OXA",c:"1 µg",dia:{s:20},cmt:"Si zone < 20 mm → CMI de pénicilline, amoxicilline, céfotaxime, imipénème, méropénème."},
+  {n:"Amoxicilline",a:"AMX",c:"CMI",cmiOnly:1,cmi:"R≥8 · S≤2"},
+  {n:"Céfotaxime (hors méningite)",a:"CTX",c:"CMI",cmiOnly:1,cmi:"R≥4 · S≤1",cmt:"Valable pour la ceftriaxone."},
+  {n:"Céfotaxime (méningite)",a:"CTX",c:"CMI",cmiOnly:1,cmi:"R≥2 · S≤0,5"},
+  {n:"Imipénème",a:"IPM",c:"CMI",cmiOnly:1,cmi:"R≥1 · S≤0,12"},
+  {n:"Vancomycine",a:"VAN",c:"30 µg",dia:{s:17},cmi:"S≤1"},
+  {n:"Érythromycine",a:"ERY",c:"15 µg",dia:{r:15,s:21},cmi:"R≥1 · S≤0,25"},
+  {n:"Clindamycine",a:"CLI",c:"2 µg",dia:{r:15,s:19},cmi:"R≥1 · S≤0,25"},
+  {n:"Lévofloxacine",a:"LVX",c:"5 µg",dia:{r:13,s:17},cmi:"R≥8 · S≤2"},
+  {n:"Gémifloxacine",a:"GEM",c:"5 µg",dia:{r:19,s:23},cmi:"R≥0,5 · S≤0,12"},
+  {n:"Doxycycline",a:"DOX",c:"30 µg",dia:{r:24,s:28},cmi:"R≥1 · S≤0,25"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:20,s:21},cmi:"R≥8 · S≤4"},
+  {n:"Rifampicine",a:"RIF",c:"5 µg",dia:{r:16,s:19},cmi:"R≥4 · S≤1"},
+  {n:"Triméthoprime + sulfaméthoxazole",a:"SXT",c:"1,25/23,75 µg",dia:{r:15,s:19},cmi:"R≥4/76 · S≤0,5/9,5"},
+  {n:"Quinupristine-dalfopristine",a:"QDA",c:"15 µg",dia:{r:15,s:19},cmi:"R≥4 · S≤1"}
+ ]},
+
+{id:"gono",nm:"Neisseria gonorrhoeae",gram:"-",gp:"Cocci Gram négatif — Neisseria",fam:"Neisseria",alias:"neisseria gonorrhoeae gonocoque",
+ src:"Table de lecture 13 — CLSI M100 35ᵉ éd.",
+ milieu:"Gélose GC + 1 % supplément",inoc:"0,5 McFarland (PBS)",incub:"20–24 h · 35 °C · 5 % CO₂",
+ natR:"—",
+ abx:[
+  {n:"Pénicilline",a:"PEN",c:"10 UI",dia:{r:26,s:47},cmi:"R≥2 · S≤0,06",cmt:"Recherche de β-lactamase. Répond pour AMP et AMX."},
+  {n:"Ceftriaxone",a:"CRO",c:"CMI",cmi:"S≤0,12 · I=0,25 · R≥0,5",cmiOnly:1},
+  {n:"Céfixime",a:"CFM",c:"CMI",cmi:"S≤0,06 · I=0,12 · R≥0,25",cmiOnly:1},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:27,s:41},cmi:"R≥1 · S≤0,06"},
+  {n:"Tétracycline",a:"TCY",c:"30 µg",dia:{r:30,s:38},cmi:"R≥2 · S≤0,25",cmt:"Valable pour doxycycline et minocycline."},
+  {n:"Spectinomycine",a:"SPT",c:"100 µg",dia:{r:14,s:18},cmi:"R≥128 · S≤32"},
+  {n:"Azithromycine",a:"AZM",c:"15 µg",dia:{s:30},cmi:"S≤1"}
+ ]},
+
+{id:"meningo",nm:"Neisseria meningitidis",gram:"-",gp:"Cocci Gram négatif — Neisseria",fam:"Neisseria",alias:"neisseria meningitidis méningocoque",
+ src:"Table de lecture 14 — CLSI M100 35ᵉ éd.",
+ milieu:"Mueller-Hinton + 5 % sang de mouton",inoc:"0,5 McFarland (PBS/eau phy.)",incub:"18–24 h · 35 °C · 5 % CO₂ humidifié",
+ natR:"—",
+ abx:[
+  {n:"Pénicilline G",a:"PEN",c:"CMI",cmiOnly:1,cmi:"R≥0,5 · S≤0,06",cmt:"Ne pas tester le disque. Déterminer la CMI."},
+  {n:"Ampicilline",a:"AMP",c:"CMI",cmiOnly:1,cmi:"R≥2 · S≤0,12",cmt:"Valable pour l'amoxicilline."},
+  {n:"Céfotaxime",a:"CTX",c:"30 µg",dia:{s:34},cmi:"S≤0,12"},
+  {n:"Ceftriaxone",a:"CRO",c:"30 µg",dia:{s:34},cmi:"S≤0,12",cmt:"β-lactamase (très rare) par technique chromogénique."},
+  {n:"Azithromycine",a:"AZM",c:"15 µg",dia:{s:20},cmi:"S≤2",cmt:"Prophylaxie des sujets contacts seulement."},
+  {n:"Rifampicine",a:"RIF",c:"5 µg",dia:{r:19,s:25},cmi:"R≥2 · S≤0,5"},
+  {n:"Chloramphénicol",a:"CHL",c:"30 µg",dia:{r:19,s:26},cmi:"R≥8 · S≤2"},
+  {n:"Ciprofloxacine",a:"CIP",c:"5 µg",dia:{r:32,s:35},cmi:"R≥0,12 · S≤0,03"}
+ ]}
+];
+
+const FAMS=["BGN","CGP","Exigeant","Neisseria"];
+const FAMLBL={BGN:"Bacilles Gram −",CGP:"Cocci Gram +",Exigeant:"Exigeants",Neisseria:"Neisseria"};
+
+/* ===== interprétation ===== */
+function interpret(dia,val){
+  if(!dia) return null;
+  if(dia.r==null && dia.s!=null) return val>=dia.s?{cat:"S",lbl:"Sensible"}:{cat:"Q",lbl:"Non sensible — faire la CMI"};
+  if(val<=dia.r) return {cat:"R",lbl:"Résistant"};
+  if(val>=dia.s) return {cat:"S",lbl:"Sensible"};
+  return {cat:"I",lbl:"Intermédiaire"};
+}
+function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function italicSp(nm){return esc(nm).replace(/(Enterobacterales|Salmonella|Shigella|Pseudomonas aeruginosa|Acinetobacter|Stenotrophomonas maltophilia|Staphylococcus|Enterococcus|Corynebacterium|Vibrio|Haemophilus influenzae \/ parainfluenzae|Streptococcus|Neisseria gonorrhoeae|Neisseria meningitidis|spp\.)/g,'<i>$1</i>')}
+
+/* ===== scale ===== */
+function scaleHTML(dia,measured){
+  const lo=6, hi=Math.max(40,(dia.s!=null?dia.s:0)+4,(measured!=null?measured+4:0));
+  const span=hi-lo, pct=v=>Math.max(0,Math.min(100,(v-lo)/span*100));
+  let zones="";
+  if(dia.r==null && dia.s!=null){
+    zones=`<div class="zone none" style="width:${pct(dia.s)}%">non S</div>`+
+          `<div class="zone s" style="width:${100-pct(dia.s)}%">S ≥${dia.s}</div>`;
+  } else {
+    const wR=pct(dia.r+.5), wS=100-pct(dia.s-.5), wI=100-wR-wS;
+    zones=`<div class="zone r" style="width:${wR}%">R ≤${dia.r}</div>`+
+          (wI>3?`<div class="zone i" style="width:${wI}%">I</div>`:`<div class="zone i" style="width:${wI}%"></div>`)+
+          `<div class="zone s" style="width:${wS}%">S ≥${dia.s}</div>`;
+  }
+  const pin=measured!=null?`<div class="pin" style="left:${pct(measured)}%"></div>`:"";
+  const iLbl=(dia.r!=null&&dia.s!=null&&dia.r+1<dia.s)?` · I ${dia.r+1}–${dia.s-1}`:"";
+  return `<div class="track">${zones}${pin}</div>
+    <div class="ticks"><span>${lo} mm</span><span>${hi} mm</span></div>`;
+}
+
+/* ===== LIST ===== */
+const listEl=document.getElementById('list'), railEl=document.getElementById('rail'),
+      qEl=document.getElementById('q'), clrEl=document.getElementById('clr');
+let curFam=null;
+
+const RECENT_KEY="aarn_recent";
+function getRecent(){try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[]}catch(e){return[]}}
+function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,5);try{localStorage.setItem(RECENT_KEY,JSON.stringify(r))}catch(e){}}
+function entryBtn(g){
+  const b=document.createElement('button');b.className="entry";
+  b.innerHTML=`<span class="gram ${g.gram==='+'?'p':'n'}">${g.gram}</span>
+    <span class="nm">${italicSp(g.nm)}<span class="meta">${esc(g.gp)}</span></span>
+    <span class="cnt">${g.abx.length}</span>`;
+  b.onclick=()=>openSheet(g.id);
+  return b;
+}
+function renderList(f){
+  f=(f||"").toLowerCase().trim();
+  clrEl.classList.toggle('on',!!f);
+  listEl.innerHTML="";
+  if(!f){
+    const rec=getRecent().map(id=>DATA.find(g=>g.id===id)).filter(Boolean);
+    if(rec.length){
+      const h=document.createElement('div');h.className="sect";h.textContent="Récents";listEl.appendChild(h);
+      rec.forEach(g=>listEl.appendChild(entryBtn(g)));
+    }
+  }
+  const match=DATA.filter(g=>!f||(g.nm+" "+g.gp+" "+g.alias).toLowerCase().includes(f));
+  if(!match.length){listEl.innerHTML='<div class="empty">Aucun germe trouvé.</div>';return;}
+  FAMS.forEach(fam=>{
+    const items=match.filter(g=>g.fam===fam);
+    if(!items.length) return;
+    const h=document.createElement('div');h.className="sect";h.id="fam-"+fam;h.textContent=FAMLBL[fam];
+    listEl.appendChild(h);
+    items.forEach(g=>listEl.appendChild(entryBtn(g)));
+  });
+}
+function renderRail(){
+  railEl.innerHTML="";
+  FAMS.forEach(fam=>{
+    if(!DATA.some(g=>g.fam===fam)) return;
+    const b=document.createElement('button');b.textContent=fam;
+    b.onclick=()=>{const t=document.getElementById('fam-'+fam);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
+    railEl.appendChild(b);
+  });
+}
+let activeTab='germe';
+qEl.addEventListener('input',e=>{activeTab==='germe'?renderList(e.target.value):renderNatr(e.target.value);});
+clrEl.onclick=()=>{qEl.value="";activeTab==='germe'?renderList(""):renderNatr("");qEl.focus();};
+renderList("");renderRail();
+
+/* ===== Résistances naturelles — liste par espèce, cherchable (Tableaux 6–9) ===== */
+const NATR_INTRO="<b>Règles générales.</b> Bacilles à Gram − non exigeants : naturellement R à pénicilline G, oxacilline, macrolides, lincosamides, pristinamycine, acide fusidique, glycopeptides. Cocci à Gram + : aztréonam, anciennes quinolones, colistine.";
+const HORS="Résistances naturelles non tabulées dans le fascicule AARN pour cette espèce.";
+const SPECIES=[
+ {n:"Escherichia coli",g:"-",tag:"T6",r:[]},
+ {n:"Salmonella spp.",g:"-",tag:"T6",r:[]},
+ {n:"Shigella spp.",g:"-",tag:"T6",r:[]},
+ {n:"Klebsiella pneumoniae",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Ticarcilline"]},
+ {n:"Citrobacter koseri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Ticarcilline"]},
+ {n:"Citrobacter freundii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Céfoxitine"]},
+ {n:"Enterobacter cloacae",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Céfoxitine"]},
+ {n:"Enterobacter (Klebsiella) aerogenes",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Céfoxitine"]},
+ {n:"Serratia marcescens",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Céfoxitine","Colistine","Nitrofurantoïne"]},
+ {n:"Proteus mirabilis",g:"-",tag:"T6",r:["Colistine","Tétracyclines","Tigécycline","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Proteus vulgaris",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","C1G","Colistine","Tétracyclines","Tigécycline","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Proteus penneri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","C1G","Colistine","Tétracyclines","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Morganella morganii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Tétracyclines","Tigécycline","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Providencia stuartii",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Tétracyclines","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Providencia rettgeri",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","C1G","Colistine","Nitrofurantoïne"],note:"CMI souvent élevées à l'imipénème."},
+ {n:"Yersinia enterocolitica",g:"-",tag:"T6",r:["Ampicilline / amoxicilline","Amox. + ac. clav.","Ticarcilline","C1G"]},
+ {n:"Pseudomonas aeruginosa",g:"-",tag:"T7",r:["Aminopénicillines","C1G, C2G","Céfotaxime, ceftriaxone","Kanamycine","Tétracyclines","Chloramphénicol","Triméthoprime"]},
+ {n:"Acinetobacter baumannii",g:"-",tag:"T7",r:["Aminopénicillines","C1G, C2G","Ertapénème","Fosfomycine","Triméthoprime","Furanes (nitrofurantoïne)"]},
+ {n:"Stenotrophomonas maltophilia",g:"-",tag:"T7",r:["Ticarcilline","Pipéracilline","C3G","Imipénème","Méropénème","Ertapénème","Tétracycline","Fosfomycine"],note:"Résistante à la tétracycline mais pas à la tigécycline."},
+ {n:"Burkholderia cepacia",g:"-",tag:"T7",r:["Ticarcilline","Pipéracilline","C3G","Imipénème","Ertapénème","Fosfomycine","Colistine","Aminosides"]},
+ {n:"Staphylococcus aureus",g:"+",tag:"T8",r:[]},
+ {n:"Staphylococcus lugdunensis",g:"+",tag:"T8",r:[]},
+ {n:"Staphylococcus epidermidis",g:"+",tag:"T8",r:[]},
+ {n:"Staphylococcus haemolyticus",g:"+",tag:"T8",r:[]},
+ {n:"Staphylococcus saprophyticus",g:"+",tag:"T8",r:["Novobiocine","Fosfomycine","Acide fusidique"]},
+ {n:"Staphylococcus capitis",g:"+",tag:"T8",r:["Fosfomycine"]},
+ {n:"Staphylococcus cohnii",g:"+",tag:"T8",r:["Novobiocine"]},
+ {n:"Staphylococcus xylosus",g:"+",tag:"T8",r:["Novobiocine"]},
+ {n:"Enterococcus faecalis",g:"+",tag:"T9",r:["Céphalosporines","Aminosides (bas niveau)","Clindamycine","Quinupristine-dalfopristine","Triméthoprime-sulfaméthoxazole (in vivo)"]},
+ {n:"Enterococcus faecium",g:"+",tag:"T9",r:["Céphalosporines","Aminosides (bas niveau)","Triméthoprime-sulfaméthoxazole (in vivo)"]},
+ {n:"Enterococcus gallinarum / casseliflavus",g:"+",tag:"T9",r:["Céphalosporines","Aminosides (bas niveau)","Vancomycine (VanC)","Clindamycine","Quinupristine-dalfopristine","Triméthoprime-sulfaméthoxazole"]},
+ {n:"Streptococcus spp.",g:"+",tag:"T9",r:["Aminosides (bas niveau)"],note:"« Bas niveau » : la synergie avec une β-lactamine reste possible en l'absence de haut niveau."},
+ {n:"Corynebacterium spp.",g:"+",tag:"—",r:[],hors:1},
+ {n:"Haemophilus influenzae",g:"-",tag:"—",r:[],hors:1},
+ {n:"Neisseria gonorrhoeae",g:"-",tag:"—",r:[],hors:1},
+ {n:"Neisseria meningitidis",g:"-",tag:"—",r:[],hors:1},
+ {n:"Vibrio spp.",g:"-",tag:"—",r:[],hors:1}
+];
+const natrEl=document.getElementById('natr');
+function renderNatr(filter){
+  const q=(filter||"").trim().toLowerCase();
+  const list=SPECIES.filter(s=>!q||s.n.toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  natrEl.innerHTML=`<div class="note">${NATR_INTRO}</div>`+(list.length?list.map(s=>`
+    <div class="nrsp">
+      <div class="r1"><span class="gram ${s.g==='+'?'p':'n'}">${s.g}</span><span class="nm">${esc(s.n)}</span><span class="srctag">${esc(s.tag)}</span></div>
+      ${s.hors?`<div class="hors">${HORS}</div>`
+        :s.r.length?`<div class="chips">${s.r.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`
+        :`<div class="wild">Souche sauvage — aucune résistance naturelle notable</div>`}
+      ${s.note?`<div class="nrnote">${esc(s.note)}</div>`:""}
+    </div>`).join(""):`<div class="note">Aucune espèce ne correspond à « ${esc(q)} ».</div>`);
+}
+renderNatr();
+
+/* ===== tab switching ===== */
+const tabGerme=document.getElementById('tabGerme'), tabNatr=document.getElementById('tabNatr');
+function showTab(which){
+  const g=which==='germe';
+  activeTab=which;
+  tabGerme.classList.toggle('on',g); tabNatr.classList.toggle('on',!g);
+  listEl.style.display=g?'':'none'; natrEl.style.display=g?'none':'';
+  railEl.style.display=g?'':'none';
+  qEl.value=""; qEl.placeholder=g?"Rechercher un germe…":"Rechercher une espèce…";
+  g?renderList(""):renderNatr("");
+  window.scrollTo(0,0);
+}
+tabGerme.onclick=()=>showTab('germe');
+tabNatr.onclick=()=>showTab('natr');
+
+/* ===== DETAIL ===== */
+const detail=document.getElementById('detail');
+function openSheet(id){
+  const g=DATA.find(x=>x.id===id);
+  pushRecent(id);
+  const abx=g.abx.map((ab,i)=>{
+    const body=ab.cmiOnly
+      ? `<div class="cmionly"><b>CMI uniquement</b> — diffusion non validée.${ab.cmi?' Seuils : '+esc(ab.cmi)+'.':''}</div>`
+      : `<div class="scale" data-i="${i}">${scaleHTML(ab.dia,null)}</div>
+         <div class="tap" data-tap="${i}">Toucher pour saisir un diamètre</div>
+         <div class="inp" data-inp="${i}">
+           <label>Diamètre</label><input type="number" inputmode="numeric" min="0" max="60" data-din="${i}" placeholder="mm"><span class="unit">mm</span>
+           <span class="verdict" data-v="${i}"></span>
+         </div>
+         ${ab.cmi?`<div class="cmt">CMI : ${esc(ab.cmi)}</div>`:""}`;
+    return `<li class="ab">
+      <div class="r1"><span class="an">${esc(ab.n)}</span><span class="aa">${esc(ab.a)}</span><span class="ch">${esc(ab.c)}</span></div>
+      ${ab.cmt?`<div class="cmt">${esc(ab.cmt)}</div>`:""}
+      ${body}
+    </li>`;
+  }).join("");
+  detail.innerHTML=`
+   <div class="dhead">
+     <div class="top">
+       <button class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>Germes</button>
+       <span class="gram ${g.gram==='+'?'p':'n'}">${g.gram}</span>
+     </div>
+     <h2>${italicSp(g.nm)}</h2>
+     <div class="src">${esc(g.src)}</div>
+   </div>
+   <div class="tech">
+     <div><div class="k">Milieu</div><div class="v">${esc(g.milieu)}</div></div>
+     <div><div class="k">Inoculum</div><div class="v">${esc(g.inoc)}</div></div>
+     <div><div class="k">Incubation</div><div class="v">${esc(g.incub)}</div></div>
+   </div>
+   <div class="abxhead">Antibiotiques à tester <span>— charge · diamètres critiques</span></div>
+   <ul class="abx">${abx}</ul>
+   ${g.lect?`<div class="abxhead">Lecture interprétative <span>— rappels</span></div><ul class="lect">${g.lect.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+   <button class="nrlink" id="nrlink">Résistances naturelles de ce germe →</button>`;
+  document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>detail.classList.add('open'));
+  detail.setAttribute('aria-hidden','false');
+  detail.scrollTop=0;
+  document.getElementById('back').onclick=closeSheet;
+  document.getElementById('nrlink').onclick=()=>{closeSheet();showTab('natr');const tok=g.id==='entero'?'':g.nm.split(' ')[0];qEl.value=tok;renderNatr(tok);clrEl.classList.toggle('on',!!tok);};
+
+  // reader wiring
+  detail.querySelectorAll('[data-tap]').forEach(t=>{
+    t.onclick=()=>{const i=t.dataset.tap;detail.querySelector(`[data-inp="${i}"]`).classList.add('on');t.style.display='none';detail.querySelector(`[data-din="${i}"]`).focus();};
+  });
+  detail.querySelectorAll('[data-din]').forEach(inp=>{
+    inp.oninput=()=>{
+      const i=+inp.dataset.din, ab=g.abx[i];
+      const v=parseFloat(inp.value);
+      const sc=detail.querySelector(`[data-i="${i}"]`), vd=detail.querySelector(`[data-v="${i}"]`);
+      if(isNaN(v)){sc.innerHTML=scaleHTML(ab.dia,null);vd.className="verdict";vd.innerHTML="";return;}
+      sc.innerHTML=scaleHTML(ab.dia,v);
+      const r=interpret(ab.dia,v);
+      vd.className="verdict "+r.cat;
+      vd.innerHTML=`<span class="lt">${r.cat==='Q'?'?':r.cat}</span>${esc(r.lbl)}`;
+    };
+  });
+}
+function closeSheet(){
+  detail.classList.remove('open');
+  detail.setAttribute('aria-hidden','true');
+  document.body.style.overflow="";
+  setTimeout(()=>{detail.innerHTML="";},300);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==="Escape"){ if(detail.classList.contains('open'))closeSheet(); else if(qEl.value){qEl.value="";renderList("");} }
+});
+
+/* ===== Thème clair/sombre (persistant) ===== */
+(function(){
+  const root=document.documentElement, KEY="aarn_theme";
+  const apply=t=>{root.setAttribute('data-theme',t);document.querySelector('meta[name=theme-color]').content=t==='dark'?'#1b1a17':'#5E1220';};
+  let cur=localStorage.getItem(KEY)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  apply(cur);
+  document.getElementById('themeBtn').onclick=()=>{cur=cur==='dark'?'light':'dark';apply(cur);try{localStorage.setItem(KEY,cur)}catch(e){}};
+})();
+
+/* ===== Manifest PWA (installable si servi en http/https) ===== */
+try{
+  const mani={name:"Antibiogramme AARN 9ᵉ éd.",short_name:"Antibiogramme",display:"standalone",orientation:"portrait",
+    background_color:"#FBFAF7",theme_color:"#5E1220",start_url:".",scope:"."};
+  document.getElementById('mani').href=URL.createObjectURL(new Blob([JSON.stringify(mani)],{type:"application/manifest+json"}));
+}catch(e){}
+</script>
+</body>
+</html>
