@@ -660,7 +660,13 @@ const SPECIES=[
  {n:"Haemophilus influenzae",g:"-",tag:"EUCAST",r:["Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)","Acide fusidique","Streptogramines (pristinamycine)"],note:"EUCAST ERP 3.1. Pas de R naturelle aux macrolides (azithromycine active)."},
  {n:"Neisseria gonorrhoeae",g:"-",tag:"EUCAST",r:["Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.3 (Neisseria spp.)."},
  {n:"Neisseria meningitidis",g:"-",tag:"EUCAST",r:["Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.3 (Neisseria spp.)."},
- {n:"Vibrio spp.",g:"-",tag:"—",r:[],hors:1,note:"Non tabulé par EUCAST, CLSI ni AARN. Comme tout bacille à Gram −, R attendue aux glycopeptides, lincosamides et molécules ne franchissant pas la membrane externe."}
+ {n:"Vibrio spp.",g:"-",tag:"—",r:[],hors:1,note:"Non tabulé par EUCAST, CLSI ni AARN. Comme tout bacille à Gram −, R attendue aux glycopeptides, lincosamides et molécules ne franchissant pas la membrane externe."},
+ {n:"Moraxella catarrhalis",g:"-",tag:"EUCAST",r:["Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.2. La plupart produisent une β-lactamase (BRO) → ampicilline/amoxicilline souvent R (acquis)."},
+ {n:"Campylobacter jejuni / coli",g:"-",tag:"EUCAST",r:["Acide fusidique","Streptogramines (pristinamycine)","Triméthoprime","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.5. Microaérophile. Traitement : macrolide (azithromycine) ou fluoroquinolone."},
+ {n:"Campylobacter fetus",g:"-",tag:"EUCAST",r:["Acide fusidique","Streptogramines (pristinamycine)","Triméthoprime","Acide nalidixique","Glycopeptides (vancomycine)","Lincosamides (clindamycine)","Oxazolidinones (linézolide)"],note:"EUCAST ERP 3.4."},
+ {n:"Aeromonas spp.",g:"-",tag:"EUCAST",r:["Ampicilline / amoxicilline","Amox. + ac. clav."],note:"EUCAST ERP (Table 1). β-lactamases chromosomiques inductibles (pénicillinase / céphalosporinase / carbapénémase) selon l'espèce."},
+ {n:"Listeria monocytogenes",g:"+",tag:"EUCAST",r:["Céphalosporines (toutes)","Aztréonam","Colistine / polymyxine B","Acide nalidixique"],note:"EUCAST ERP 4.11. Les céphalosporines sont inefficaces → amoxicilline (± gentamicine) en traitement."},
+ {n:"Leuconostoc / Pediococcus spp.",g:"+",tag:"EUCAST",r:["Glycopeptides (vancomycine, téicoplanine)","Aztréonam","Colistine / polymyxine B","Acide nalidixique"],note:"EUCAST ERP 4.12. R intrinsèque aux glycopeptides (à distinguer d'un ERG acquis)."}
 ];
 const natrEl=document.getElementById('natr');
 function renderNatr(filter){
