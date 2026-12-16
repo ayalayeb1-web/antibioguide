@@ -89,6 +89,11 @@ body{font-family:var(--sans);background:var(--paper);color:var(--ink);
 .back svg{width:17px;height:17px;stroke:#F6E9D8}
 .dhead h2{font-family:var(--serif);font-size:23px;font-weight:700;font-style:italic;line-height:1.1;margin:0;display:flex;gap:10px;align-items:baseline}
 .dhead .gram{width:26px;height:26px;font-size:13px;align-self:center}
+.dhead .tophead{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pin{flex:none;background:rgba(255,255,255,.12);border:none;color:#F6E9D8;font-size:18px;line-height:1;
+  width:34px;height:34px;border-radius:8px;cursor:pointer}
+.pin.on{color:#F7C948}
+.pin:active{background:rgba(255,255,255,.22)}
 .dhead .src{font-family:var(--serif);font-style:italic;font-size:12px;color:#E7B9A3;margin-top:7px}
 
 .tech{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule-dk);border-bottom:1px solid var(--rule-dk)}
@@ -173,6 +178,13 @@ body{font-family:var(--sans);background:var(--paper);color:var(--ink);
   padding:10px 18px 10px 32px;border-bottom:1px solid var(--rule);position:relative}
 .lect li::before{content:"⚑";position:absolute;left:14px;color:var(--I);font-size:12px}
 .lect b{font-weight:700}
+/* ---------- Lecture interprétative dynamique ---------- */
+.lectauto{margin:0 18px 10px;border:1.5px solid var(--I);background:var(--Ibg);border-radius:10px;overflow:hidden}
+.lectauto .latitle{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--I);padding:9px 14px;border-bottom:1px solid var(--rule)}
+.lectauto .laitem{font-family:var(--serif);font-size:14px;line-height:1.45;color:var(--ink);padding:10px 14px}
+.lectauto .laitem+.laitem{border-top:1px solid var(--rule)}
+.lectauto b{font-weight:700}
 /* ---------- Lien résistances naturelles ---------- */
 .nrlink{display:block;width:calc(100% - 36px);margin:14px 18px 26px;padding:13px 16px;
   font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;cursor:pointer;
@@ -577,6 +589,9 @@ let curFam=null;
 const RECENT_KEY="aarn_recent";
 function getRecent(){try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[]}catch(e){return[]}}
 function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,5);try{localStorage.setItem(RECENT_KEY,JSON.stringify(r))}catch(e){}}
+const FAV_KEY="aarn_fav";
+function getFav(){try{return JSON.parse(localStorage.getItem(FAV_KEY))||[]}catch(e){return[]}}
+function toggleFav(id){let f=getFav();f=f.includes(id)?f.filter(x=>x!==id):[id,...f];try{localStorage.setItem(FAV_KEY,JSON.stringify(f))}catch(e){}return f.includes(id);}
 function entryBtn(g){
   const b=document.createElement('button');b.className="entry";
   b.innerHTML=`<span class="gram ${g.gram==='+'?'p':'n'}">${g.gram}</span>
@@ -590,13 +605,18 @@ function renderList(f){
   clrEl.classList.toggle('on',!!f);
   listEl.innerHTML="";
   if(!f){
+    const fav=getFav().map(id=>DATA.find(g=>g.id===id)).filter(Boolean);
+    if(fav.length){
+      const h=document.createElement('div');h.className="sect";h.textContent="★ Favoris";listEl.appendChild(h);
+      fav.forEach(g=>listEl.appendChild(entryBtn(g)));
+    }
     const rec=getRecent().map(id=>DATA.find(g=>g.id===id)).filter(Boolean);
     if(rec.length){
       const h=document.createElement('div');h.className="sect";h.textContent="Récents";listEl.appendChild(h);
       rec.forEach(g=>listEl.appendChild(entryBtn(g)));
     }
   }
-  const match=DATA.filter(g=>!f||(g.nm+" "+g.gp+" "+g.alias).toLowerCase().includes(f));
+  const match=DATA.filter(g=>!f||(g.nm+" "+g.gp+" "+g.alias+" "+g.abx.map(a=>a.n+" "+a.a).join(" ")).toLowerCase().includes(f));
   if(!match.length){listEl.innerHTML='<div class="empty">Aucun germe trouvé.</div>';return;}
   FAMS.forEach(fam=>{
     const items=match.filter(g=>g.fam===fam);
@@ -643,7 +663,7 @@ const SPECIES=[
  {n:"Pseudomonas aeruginosa",g:"-",tag:"T7",r:["Aminopénicillines","C1G, C2G","Céfotaxime, ceftriaxone","Kanamycine","Tétracyclines","Chloramphénicol","Triméthoprime"]},
  {n:"Acinetobacter baumannii",g:"-",tag:"T7",r:["Aminopénicillines","C1G, C2G","Ertapénème","Fosfomycine","Triméthoprime","Furanes (nitrofurantoïne)"]},
  {n:"Stenotrophomonas maltophilia",g:"-",tag:"T7",r:["Ticarcilline","Pipéracilline","C3G","Imipénème","Méropénème","Ertapénème","Tétracycline","Fosfomycine"],note:"Résistante à la tétracycline mais pas à la tigécycline."},
- {n:"Burkholderia cepacia",g:"-",tag:"T7",r:["Ticarcilline","Pipéracilline","C3G","Imipénème","Ertapénème","Fosfomycine","Colistine","Aminosides"]},
+ {n:"Burkholderia cepacia complex",g:"-",tag:"EUCAST",r:["Aminosides (tous)","Colistine / polymyxine B","Aztréonam","Ertapénème","Ciprofloxacine","Chloramphénicol","Triméthoprime (seul)","Fosfomycine","Aminopénicillines ± inhibiteur","Ticarcilline, pipéracilline","Céfotaxime / ceftriaxone"],note:"R intrinsèque à de nombreuses β-lactamines ; une sensibilité in vitro à certaines peut être trompeuse (résistance clinique). CLSI Ed 36 a RETIRÉ tous les seuils de B. cepacia complex (dilution en bouillon et en gélose non concordantes) → antibiogramme non recommandé en routine. Agents potentiellement actifs : ceftazidime, méropénème, minocycline, lévofloxacine, cotrimoxazole (CMI souvent élevées)."},
  {n:"Staphylococcus aureus",g:"+",tag:"T8",r:[]},
  {n:"Staphylococcus lugdunensis",g:"+",tag:"T8",r:[]},
  {n:"Staphylococcus epidermidis",g:"+",tag:"T8",r:[]},
@@ -700,9 +720,36 @@ tabNatr.onclick=()=>showTab('natr');
 
 /* ===== DETAIL ===== */
 const detail=document.getElementById('detail');
+/* Lecture interprétative dynamique : règles expertes CLSI/CA-SFM.
+   v(abréviation) = catégorie saisie ('S'|'I'|'R'|'Q'|null). */
+const RULES={
+  staph:[
+    {t:v=>v('FOX')==='R'||v('FOX')==='Q',m:"<b>SARM</b> (céfoxitine résistante) → rendre <b>R à toutes les β-lactamines</b> (pénicillines, céphalosporines sauf C5G anti-SARM, carbapénèmes), quel que soit le résultat in vitro."},
+    {t:v=>v('ERY')==='R'&&v('CLI')==='S',m:"<b>Faire le D-test</b> : érythromycine-R + clindamycine-S → MLSb inductible possible ; si positif, rendre la <b>clindamycine R</b>."}
+  ],
+  entero:[
+    {t:v=>['IPM','MER','ERT'].some(a=>v(a)==='R'||v(a)==='I'),m:"<b>Carbapénème diminué</b> → rechercher une <b>carbapénémase</b> (Carba NP / immunochromatographie) et signaler."},
+    {t:v=>(v('CTX')==='R'||v('CRO')==='R')&&v('IPM')!=='R'&&v('MER')!=='R',m:"<b>C3G résistante</b> → rechercher une <b>BLSE</b> (synergie à l'acide clavulanique) ou une céphalosporinase."}
+  ],
+  pyo:[
+    {t:v=>v('IPM')==='R'||v('MER')==='R',m:"<b>Carbapénème résistant</b> → rechercher une carbapénémase ; vérifier les autres classes (colistine en dernier recours)."}
+  ],
+  entcoc:[
+    {t:v=>v('VAN')==='R'||v('VAN')==='I',m:"<b>ERG</b> (vancomycine non-S) → confirmer le phénotype (vanA/vanB) et <b>isoler</b> le patient."},
+    {t:v=>v('AMP')==='R',m:"<b>Ampicilline-R</b> → perte de synergie β-lactamine + aminoside ; options limitées (linézolide, daptomycine, tigécycline)."}
+  ],
+  strepbh:[
+    {t:v=>v('ERY')==='R'&&v('CLI')==='S',m:"<b>Faire le D-test</b> : érythromycine-R + clindamycine-S → MLSb inductible ; si positif, rendre la clindamycine R."},
+    {t:v=>v('GEH')==='R',m:"<b>Haut niveau de R à la gentamicine</b> → pas de synergie avec les β-lactamines."}
+  ],
+  pneumo:[
+    {t:v=>v('OXA')&&v('OXA')!=='S',m:"<b>Dépistage PSDP positif</b> (oxacilline &lt; 20 mm) → déterminer la <b>CMI de la pénicilline et du céfotaxime</b> ; interpréter selon le site (méningé / non méningé)."}
+  ]
+};
 function openSheet(id){
   const g=DATA.find(x=>x.id===id);
   pushRecent(id);
+  const reads={};
   const abx=g.abx.map((ab,i)=>{
     const body=ab.cmiOnly
       ? `<div class="cmionly"><b>CMI uniquement</b> — diffusion non validée.${ab.cmi?' Seuils : '+esc(ab.cmi)+'.':''}</div>`
@@ -723,7 +770,10 @@ function openSheet(id){
    <div class="dhead">
      <div class="top">
        <button class="back" id="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>Germes</button>
-       <span class="gram ${g.gram==='+'?'p':'n'}">${g.gram}</span>
+       <span class="tophead">
+         <button class="pin${getFav().includes(g.id)?' on':''}" id="pinBtn" title="Épingler aux favoris">${getFav().includes(g.id)?'★':'☆'}</button>
+         <span class="gram ${g.gram==='+'?'p':'n'}">${g.gram}</span>
+       </span>
      </div>
      <h2>${italicSp(g.nm)}</h2>
      <div class="src">${esc(g.src)}</div>
@@ -734,6 +784,7 @@ function openSheet(id){
      <div><div class="k">Incubation</div><div class="v">${esc(g.incub)}</div></div>
    </div>
    <div class="abxhead">Antibiotiques à tester <span>— charge · diamètres critiques</span></div>
+   ${RULES[g.id]?`<div class="lectauto" id="lectauto" hidden></div>`:""}
    <ul class="abx">${abx}</ul>
    ${g.lect?`<div class="abxhead">Lecture interprétative <span>— rappels</span></div><ul class="lect">${g.lect.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
    <button class="nrlink" id="nrlink">Résistances naturelles de ce germe →</button>`;
@@ -742,6 +793,7 @@ function openSheet(id){
   detail.setAttribute('aria-hidden','false');
   detail.scrollTop=0;
   document.getElementById('back').onclick=closeSheet;
+  document.getElementById('pinBtn').onclick=e=>{const on=toggleFav(g.id);e.currentTarget.textContent=on?'★':'☆';e.currentTarget.classList.toggle('on',on);renderList(qEl.value);};
   document.getElementById('nrlink').onclick=()=>{closeSheet();showTab('natr');const tok=g.id==='entero'?'':g.nm.split(' ')[0];qEl.value=tok;renderNatr(tok);clrEl.classList.toggle('on',!!tok);};
 
   // reader wiring
@@ -753,13 +805,21 @@ function openSheet(id){
       const i=+inp.dataset.din, ab=g.abx[i];
       const v=parseFloat(inp.value);
       const sc=detail.querySelector(`[data-i="${i}"]`), vd=detail.querySelector(`[data-v="${i}"]`);
-      if(isNaN(v)){sc.innerHTML=scaleHTML(ab.dia,null);vd.className="verdict";vd.innerHTML="";return;}
+      if(isNaN(v)){sc.innerHTML=scaleHTML(ab.dia,null);vd.className="verdict";vd.innerHTML="";delete reads[ab.a];runRules();return;}
       sc.innerHTML=scaleHTML(ab.dia,v);
       const r=interpret(ab.dia,v);
       vd.className="verdict "+r.cat;
       vd.innerHTML=`<span class="lt">${r.cat==='Q'?'?':r.cat}</span>${esc(r.lbl)}`;
+      reads[ab.a]=r.cat;runRules();
     };
   });
+  function runRules(){
+    const box=detail.querySelector('#lectauto'); if(!box) return;
+    const v=a=>reads[a]||null;
+    const fired=(RULES[g.id]||[]).filter(r=>{try{return r.t(v)}catch(e){return false}});
+    box.hidden=!fired.length;
+    box.innerHTML=fired.length?'<div class="latitle">⚑ Alertes interprétatives</div>'+fired.map(r=>`<div class="laitem">${r.m}</div>`).join(""):"";
+  }
 }
 function closeSheet(){
   detail.classList.remove('open');
