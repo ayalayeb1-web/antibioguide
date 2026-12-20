@@ -179,11 +179,14 @@ body{font-family:var(--sans);background:var(--paper);color:var(--ink);
 .lect li::before{content:"⚑";position:absolute;left:14px;color:var(--I);font-size:12px}
 .lect b{font-weight:700}
 /* ---------- Lecture interprétative dynamique ---------- */
-.lectauto{margin:0 18px 10px;border:1.5px solid var(--I);background:var(--Ibg);border-radius:10px;overflow:hidden}
+.lectauto{margin:0 18px 10px;border:1px solid var(--rule-dk);background:var(--paper);border-radius:10px;overflow:hidden}
 .lectauto .latitle{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-  color:var(--I);padding:9px 14px;border-bottom:1px solid var(--rule)}
-.lectauto .laitem{font-family:var(--serif);font-size:14px;line-height:1.45;color:var(--ink);padding:10px 14px}
+  color:var(--oxblood);padding:9px 14px;border-bottom:1px solid var(--rule)}
+.lectauto .laitem{font-family:var(--serif);font-size:14px;line-height:1.45;color:var(--ink);padding:10px 14px 10px 16px;border-left:3px solid transparent}
 .lectauto .laitem+.laitem{border-top:1px solid var(--rule)}
+.lectauto .laitem.ph{border-left-color:#3f7cae}
+.lectauto .laitem.err{border-left-color:var(--R);background:var(--Rbg)}
+.lectauto .laitem.do{border-left-color:var(--I)}
 .lectauto b{font-weight:700}
 /* ---------- Lien résistances naturelles ---------- */
 .nrlink{display:block;width:calc(100% - 36px);margin:14px 18px 26px;padding:13px 16px;
@@ -845,6 +848,42 @@ const RULES={
     {t:v=>v('OXA')&&v('OXA')!=='S',m:"<b>Dépistage PSDP positif</b> (oxacilline &lt; 20 mm) → déterminer la <b>CMI de la pénicilline et du céfotaxime</b> ; interpréter selon le site (méningé / non méningé)."}
   ]
 };
+/* Phénotypes nommés, déduits avec certitude des disques saisis */
+const PHENO={
+  staph:[
+    {t:v=>v('FOX')==='R',m:"<b>SARM</b> — Staphylococcus résistant à la méticilline (céfoxitine R)."},
+    {t:v=>v('FOX')==='S'&&v('PEN')==='R',m:"<b>Pénicillinase</b> — méticilline-S, pénicilline R (β-lactamase)."},
+    {t:v=>v('FOX')==='S'&&v('PEN')==='S',m:"<b>Souche sauvage</b> — méti-S et péni-S (confirmer la pénicilline : test β-lactamase / bord de zone)."},
+    {t:v=>v('ERY')==='R'&&v('CLI')==='R',m:"<b>MLS<sub>B</sub> constitutif</b> — érythromycine R + clindamycine R."},
+    {t:v=>v('ERY')==='R'&&v('CLI')==='S',m:"<b>MLS<sub>B</sub> inductible ou phénotype M (efflux)</b> possible."}
+  ],
+  entero:[
+    {t:v=>v('AMP')==='R'&&v('AMC')==='S',m:"<b>Pénicillinase (bas niveau)</b> — ampicilline R restaurée par l'acide clavulanique."}
+  ],
+  entcoc:[
+    {t:v=>v('VAN')==='R'||v('VAN')==='I',m:"<b>ERG</b> — entérocoque résistant aux glycopeptides (à confirmer : vanA / vanB)."}
+  ],
+  strepbh:[
+    {t:v=>v('ERY')==='R'&&v('CLI')==='R',m:"<b>MLS<sub>B</sub> constitutif</b> — érythromycine R + clindamycine R."},
+    {t:v=>v('ERY')==='R'&&v('CLI')==='S',m:"<b>MLS<sub>B</sub> inductible</b> possible."}
+  ],
+  viridans:[
+    {t:v=>v('ERY')==='R'&&v('CLI')==='R',m:"<b>MLS<sub>B</sub> constitutif</b> — érythromycine R + clindamycine R."},
+    {t:v=>v('ERY')==='R'&&v('CLI')==='S',m:"<b>MLS<sub>B</sub> inductible</b> possible."}
+  ]
+};
+/* Incohérences : phénotypes impossibles ou suspects (disques saisis) */
+const COHER={
+  staph:[
+    {t:v=>v('FOX')==='R'&&v('PEN')==='S',m:"<b>Incohérence</b> : céfoxitine R (SARM) mais pénicilline S — impossible ; toutes les β-lactamines doivent être rendues R (sauf C5G anti-SARM)."}
+  ],
+  entero:[
+    {t:v=>v('CTX')&&v('CRO')&&v('CTX')!==v('CRO')&&(v('CTX')==='R'||v('CRO')==='R'),m:"<b>À vérifier</b> : céfotaxime et ceftriaxone discordants (même classe C3G, mêmes seuils) — recontrôler."}
+  ],
+  strepbh:[
+    {t:v=>v('PEN')==='R'&&v('AMP')==='S',m:"<b>À vérifier</b> : pénicilline R mais ampicilline S — inhabituel chez le streptocoque (l'ampicilline n'est pas plus active)."}
+  ]
+};
 function openSheet(id){
   const g=DATA.find(x=>x.id===id);
   pushRecent(id);
@@ -884,7 +923,7 @@ function openSheet(id){
    </div>
    <button class="photobtn" id="photoBtn">📷 Mesurer les zones sur photo</button>
    <div class="abxhead">Antibiotiques à tester <span>— charge · diamètres critiques</span></div>
-   ${RULES[g.id]?`<div class="lectauto" id="lectauto" hidden></div>`:""}
+   ${(RULES[g.id]||PHENO[g.id]||COHER[g.id])?`<div class="lectauto" id="lectauto" hidden></div>`:""}
    <ul class="abx">${abx}</ul>
    ${g.lect?`<div class="abxhead">Lecture interprétative <span>— rappels</span></div><ul class="lect">${g.lect.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
    <button class="nrlink" id="nrlink">Résistances naturelles de ce germe →</button>`;
@@ -917,9 +956,11 @@ function openSheet(id){
   function runRules(){
     const box=detail.querySelector('#lectauto'); if(!box) return;
     const v=a=>reads[a]||null;
-    const fired=(RULES[g.id]||[]).filter(r=>{try{return r.t(v)}catch(e){return false}});
-    box.hidden=!fired.length;
-    box.innerHTML=fired.length?'<div class="latitle">⚑ Alertes interprétatives</div>'+fired.map(r=>`<div class="laitem">${r.m}</div>`).join(""):"";
+    const items=[];
+    [['ph',PHENO],['err',COHER],['do',RULES]].forEach(([cls,set])=>
+      (set[g.id]||[]).forEach(r=>{try{if(r.t(v))items.push(`<div class="laitem ${cls}">${r.m}</div>`)}catch(e){}}));
+    box.hidden=!items.length;
+    box.innerHTML=items.length?'<div class="latitle">🧬 Lecteur de phénotype</div>'+items.join(""):"";
   }
 }
 function closeSheet(){
