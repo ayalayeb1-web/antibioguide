@@ -189,6 +189,25 @@ body{font-family:var(--sans);background:var(--paper);color:var(--ink);
 .nrlink{display:block;width:calc(100% - 36px);margin:14px 18px 26px;padding:13px 16px;
   font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;cursor:pointer;
   color:var(--oxblood);background:var(--paper);border:1.5px solid var(--rule-dk);border-radius:10px}
+/* ---------- Règle sur photo ---------- */
+.photobtn{display:block;width:calc(100% - 36px);margin:14px 18px 2px;padding:12px 16px;
+  font-family:var(--sans);font-size:15px;font-weight:600;text-align:left;cursor:pointer;
+  color:#fff;background:var(--oxblood);border:none;border-radius:10px}
+.photoov{position:fixed;inset:0;z-index:60;background:#0d0d0f;display:none;flex-direction:column}
+.photoov.on{display:flex}
+.photoov .pbar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#000;color:#eee;
+  font-family:var(--sans);font-size:14px}
+.photoov .pbar.bot{min-height:54px;flex-wrap:wrap;border-top:1px solid #222}
+.photoov #pStep{flex:1;font-size:12.5px;color:#cbbfae;text-align:center}
+.photoov .pstage{position:relative;flex:1;min-height:0}
+.photoov #pCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:#000}
+.photoov #pLoupe{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;
+  border-radius:50%;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.7)}
+.photoov button,.photoov .pload{background:#262626;color:#fff;border:1px solid #3d3d3d;border-radius:8px;
+  padding:9px 13px;font-size:14px;cursor:pointer;font-family:var(--sans)}
+.photoov select{background:#262626;color:#fff;border:1px solid #3d3d3d;border-radius:8px;padding:9px;
+  font-size:14px;max-width:46vw;font-family:var(--sans)}
+.photoov #pInfo b{color:#ffd27a;margin-right:2px;font-size:15px}
 /* ---------- Dark theme ---------- */
 html[data-theme=dark]{
   --paper:#1b1a17; --paper-edge:#121110; --ink:#ece7dd; --ink-soft:#a79f90;
@@ -783,6 +802,7 @@ function openSheet(id){
      <div><div class="k">Inoculum</div><div class="v">${esc(g.inoc)}</div></div>
      <div><div class="k">Incubation</div><div class="v">${esc(g.incub)}</div></div>
    </div>
+   <button class="photobtn" id="photoBtn">📷 Mesurer les zones sur photo</button>
    <div class="abxhead">Antibiotiques à tester <span>— charge · diamètres critiques</span></div>
    ${RULES[g.id]?`<div class="lectauto" id="lectauto" hidden></div>`:""}
    <ul class="abx">${abx}</ul>
@@ -794,6 +814,7 @@ function openSheet(id){
   detail.scrollTop=0;
   document.getElementById('back').onclick=closeSheet;
   document.getElementById('pinBtn').onclick=e=>{const on=toggleFav(g.id);e.currentTarget.textContent=on?'★':'☆';e.currentTarget.classList.toggle('on',on);renderList(qEl.value);};
+  document.getElementById('photoBtn').onclick=()=>Photo.open(g);
   document.getElementById('nrlink').onclick=()=>{closeSheet();showTab('natr');const tok=g.id==='entero'?'':g.nm.split(' ')[0];qEl.value=tok;renderNatr(tok);clrEl.classList.toggle('on',!!tok);};
 
   // reader wiring
@@ -830,6 +851,103 @@ function closeSheet(){
 document.addEventListener('keydown',e=>{
   if(e.key==="Escape"){ if(detail.classList.contains('open'))closeSheet(); else if(qEl.value){qEl.value="";renderList("");} }
 });
+
+/* ===== Règle sur photo : cercle d'inhibition (suggestion + correction) ===== */
+const Photo=(()=>{
+  let ov,cv,ctx,loupe,lctx,info,step;
+  let img=null, mpp=0 /* mm par px image */, mode='cal', g=null;
+  let center=null, radius=0, prov=null, active=false;
+  const T={s:1,ox:0,oy:0};
+  function build(){
+    ov=document.createElement('div');ov.className='photoov';
+    ov.innerHTML=`<div class="pbar top"><button id="pClose">✕ Fermer</button><span id="pStep"></span>`
+      +`<label class="pload">📷 Photo<input type="file" accept="image/*" capture="environment" id="pFile" hidden></label></div>`
+      +`<div class="pstage"><canvas id="pCv"></canvas><canvas id="pLoupe" width="128" height="128"></canvas></div>`
+      +`<div class="pbar bot" id="pInfo"></div>`;
+    document.body.appendChild(ov);
+    cv=ov.querySelector('#pCv');ctx=cv.getContext('2d',{willReadFrequently:true});
+    loupe=ov.querySelector('#pLoupe');lctx=loupe.getContext('2d');
+    info=ov.querySelector('#pInfo');step=ov.querySelector('#pStep');
+    ov.querySelector('#pClose').onclick=close;
+    ov.querySelector('#pFile').onchange=loadFile;
+    cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);
+    cv.addEventListener('pointerup',onUp);cv.addEventListener('pointercancel',onUp);
+    addEventListener('resize',()=>{if(ov.classList.contains('on')){fit();render();}});
+  }
+  function open(germ){ if(!ov)build(); g=germ; mode=mpp?'measure':'cal'; center=null;radius=0;prov=null;
+    ov.classList.add('on'); document.body.style.overflow='hidden'; fit(); render();
+    if(!img) ov.querySelector('#pFile').click(); }
+  function close(){ ov.classList.remove('on'); document.body.style.overflow=detail.classList.contains('open')?'hidden':''; }
+  function loadFile(e){ const f=e.target.files[0]; if(!f)return; const im=new Image();
+    im.onload=()=>{img=im;mpp=0;mode='cal';center=null;radius=0;fit();render();URL.revokeObjectURL(im.src);};
+    im.src=URL.createObjectURL(f); }
+  function fit(){ const st=ov.querySelector('.pstage').getBoundingClientRect(); cv.width=st.width;cv.height=st.height;
+    if(!img)return; const s=Math.min(cv.width/img.width,cv.height/img.height);
+    T.s=s;T.ox=(cv.width-img.width*s)/2;T.oy=(cv.height-img.height*s)/2; }
+  const toImg=(x,y)=>({x:(x-T.ox)/T.s,y:(y-T.oy)/T.s});
+  const toCv=p=>({x:p.x*T.s+T.ox,y:p.y*T.s+T.oy});
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function onDown(e){ if(!img)return; active=true;cv.setPointerCapture(e.pointerId); const p=pos(e);
+    if(center) radius=dist(toImg(p.x,p.y),center); else prov=toImg(p.x,p.y); drawLoupe(p); render(); }
+  function onMove(e){ if(!active)return; const p=pos(e);
+    if(center) radius=dist(toImg(p.x,p.y),center); else prov=toImg(p.x,p.y); drawLoupe(p); render(); }
+  function onUp(){ if(!active)return; active=false; loupe.style.display='none';
+    if(!center && prov){ center=prov;prov=null; radius=estimate(center)||defaultR(); }
+    updateInfo(); render(); }
+  function defaultR(){ return mpp? (9/mpp) : Math.min(img.width,img.height)/8; }
+  function estimate(c){ try{
+    const cd=toCv(c),W=cv.width,H=cv.height,d=ctx.getImageData(0,0,W,H).data;
+    const lum=(x,y)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return null;const o=(y*W+x)*4;return .3*d[o]+.59*d[o+1]+.11*d[o+2];};
+    const N=20,maxR=Math.min(W,H)/2,prof=[];
+    for(let r=6;r<maxR;r+=2){let s=0,n=0;for(let a=0;a<N;a++){const th=a/N*6.2832,L=lum(cd.x+Math.cos(th)*r,cd.y+Math.sin(th)*r);if(L!=null){s+=L;n++;}}if(n)prof.push([r,s/n]);}
+    if(prof.length<4)return null;
+    const k=Math.max(2,prof.length>>2),base=prof.slice(0,k).reduce((a,b)=>a+b[1],0)/k;
+    for(const[r,L]of prof)if(Math.abs(L-base)>18)return r/T.s; // 1er saut agar→tapis
+    return null;
+  }catch(e){return null;} }
+  function curMM(){ return mode==='cal'?6:Math.round(2*radius*mpp); }
+  function updateInfo(){
+    if(!img){info.textContent='';return;}
+    if(!center){info.textContent=mode==='cal'?'Touchez le centre d’un disque, puis ajustez le cercle à son bord.':'Touchez le centre d’une zone, puis ajustez le cercle à son bord.';return;}
+    if(mode==='cal'){
+      info.innerHTML=`<b>Disque = 6 mm</b><button id="pOk">Valider l’échelle</button><button id="pRe">Refaire</button>`;
+      info.querySelector('#pOk').onclick=()=>{ if(radius<3){return;} mpp=3/radius; mode='measure';center=null;radius=0;render();updateInfo(); };
+    }else{
+      const opts=g.abx.map((a,i)=>a.cmiOnly?'':`<option value="${i}">${esc(a.n)} (${esc(a.a)})</option>`).join('');
+      if(!opts){info.textContent='Aucun antibiotique en diffusion pour ce germe.';return;}
+      info.innerHTML=`<b>Ø ${curMM()} mm</b><select id="pSel">${opts}</select><button id="pOk">Assigner</button><button id="pRe">Nouvelle zone</button>`;
+      info.querySelector('#pOk').onclick=()=>{assign(+info.querySelector('#pSel').value,curMM());center=null;radius=0;render();updateInfo();};
+    }
+    const re=info.querySelector('#pRe'); if(re)re.onclick=()=>{center=null;radius=0;render();updateInfo();};
+  }
+  function assign(i,mm){ const inp=detail.querySelector(`[data-din="${i}"]`); if(!inp)return;
+    const tap=detail.querySelector(`[data-tap="${i}"]`); if(tap&&tap.style.display!=='none')tap.click();
+    inp.value=mm; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+  function render(){
+    step.textContent=!img?'Chargez une photo':mode==='cal'?'① Étalonner sur un disque (6 mm)':'② Mesurer les zones';
+    if(!img){ctx.clearRect(0,0,cv.width,cv.height);return;}
+    ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(img,T.ox,T.oy,img.width*T.s,img.height*T.s);
+    const c=center?toCv(center):prov?toCv(prov):null; if(!c)return;
+    const col=mode==='cal'?'#49b0ff':'#ffd27a';
+    if(center&&radius>0){ const rr=radius*T.s;
+      ctx.beginPath();ctx.arc(c.x,c.y,rr,0,6.2832);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(c.x,c.y,rr,0,6.2832);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=4;ctx.setLineDash([]);ctx.stroke();
+      ctx.beginPath();ctx.arc(c.x,c.y,rr,0,6.2832);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle=col;ctx.font='bold 15px sans-serif';ctx.fillText((mode==='cal'?'6 mm':curMM()+' mm'),c.x+6,c.y-6);
+    }
+    ctx.beginPath();ctx.arc(c.x,c.y,4,0,6.2832);ctx.fillStyle=col;ctx.fill();
+    ctx.beginPath();ctx.moveTo(c.x-9,c.y);ctx.lineTo(c.x+9,c.y);ctx.moveTo(c.x,c.y-9);ctx.lineTo(c.x,c.y+9);ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+  }
+  function drawLoupe(p){ if(!img)return; loupe.style.display='block';
+    const im=toImg(p.x,p.y),R=loupe.width,Z=4,src=R/Z;
+    lctx.clearRect(0,0,R,R);lctx.save();lctx.beginPath();lctx.arc(R/2,R/2,R/2,0,6.2832);lctx.clip();
+    lctx.fillStyle='#000';lctx.fillRect(0,0,R,R);
+    lctx.drawImage(img,im.x-src/2,im.y-src/2,src,src,0,0,R,R);lctx.restore();
+    lctx.strokeStyle='rgba(255,80,80,.9)';lctx.lineWidth=1;lctx.beginPath();lctx.moveTo(R/2,0);lctx.lineTo(R/2,R);lctx.moveTo(0,R/2);lctx.lineTo(R,R/2);lctx.stroke();
+    lctx.strokeStyle='#fff';lctx.lineWidth=3;lctx.beginPath();lctx.arc(R/2,R/2,R/2-1.5,0,6.2832);lctx.stroke(); }
+  return {open};
+})();
 
 /* ===== Thème clair/sombre (persistant) ===== */
 (function(){
