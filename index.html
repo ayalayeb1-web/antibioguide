@@ -660,6 +660,16 @@ function interpret(dia,val){
   if(val>=dia.s) return {cat:"S",lbl:"Sensible"};
   return {cat:"I",lbl:"Intermédiaire"};
 }
+/* Seuils CMI extraits du texte de la fiche (S≤… / R≥…) ; composant actif pour les ratios */
+function parseCMI(str){ if(!str)return null;
+  const g=re=>{const m=str.match(re);return m?parseFloat(m[1].replace(',','.')):null;};
+  const s=g(/S\s*[≤<]\s*([\d.,]+)/), r=g(/R\s*[≥>]\s*([\d.,]+)/);
+  return (s!=null||r!=null)?{s,r}:null; }
+function interpretMIC(th,v){
+  if(th.r!=null && v>=th.r) return {cat:"R",lbl:"Résistant"};
+  if(th.s!=null && v<=th.s) return {cat:"S",lbl:"Sensible"};
+  if(th.s!=null && th.r!=null) return {cat:"I",lbl:"Intermédiaire"};
+  return {cat:"Q",lbl:"—"}; }
 function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function italicSp(nm){return esc(nm).replace(/(Enterobacterales|Salmonella|Shigella|Pseudomonas aeruginosa|Acinetobacter|Stenotrophomonas maltophilia|Staphylococcus|Enterococcus|Corynebacterium|Vibrio|Haemophilus influenzae \/ parainfluenzae|Streptococcus|Neisseria gonorrhoeae|Neisseria meningitidis|spp\.)/g,'<i>$1</i>')}
 
@@ -889,8 +899,11 @@ function openSheet(id){
   pushRecent(id);
   const reads={};
   const abx=g.abx.map((ab,i)=>{
+    const mic=ab.cmiOnly?parseCMI(ab.cmi):null;
     const body=ab.cmiOnly
       ? `<div class="cmionly"><b>CMI uniquement</b> — diffusion non validée.${ab.cmi?' Seuils : '+esc(ab.cmi)+'.':''}</div>`
+        +(mic?`<div class="tap" data-ctap="${i}">Toucher pour saisir une CMI (mg/L)</div>
+           <div class="inp" data-cinp="${i}"><label>CMI</label><input type="text" inputmode="decimal" autocomplete="off" data-cmin="${i}" placeholder="mg/L"><span class="unit">mg/L</span><span class="verdict" data-cv="${i}"></span></div>`:"")
       : `<div class="scale" data-i="${i}">${scaleHTML(ab.dia,null)}</div>
          <div class="tap" data-tap="${i}">Toucher pour saisir un diamètre</div>
          <div class="inp" data-inp="${i}">
@@ -948,6 +961,22 @@ function openSheet(id){
       if(isNaN(v)){sc.innerHTML=scaleHTML(ab.dia,null);vd.className="verdict";vd.innerHTML="";delete reads[ab.a];runRules();return;}
       sc.innerHTML=scaleHTML(ab.dia,v);
       const r=interpret(ab.dia,v);
+      vd.className="verdict "+r.cat;
+      vd.innerHTML=`<span class="lt">${r.cat==='Q'?'?':r.cat}</span>${esc(r.lbl)}`;
+      reads[ab.a]=r.cat;runRules();
+    };
+  });
+  // lecteur de CMI (molécules en CMI seule)
+  detail.querySelectorAll('[data-ctap]').forEach(t=>{
+    t.onclick=()=>{const i=t.dataset.ctap;detail.querySelector(`[data-cinp="${i}"]`).classList.add('on');t.style.display='none';detail.querySelector(`[data-cmin="${i}"]`).focus();};
+  });
+  detail.querySelectorAll('[data-cmin]').forEach(inp=>{
+    inp.oninput=()=>{
+      const i=+inp.dataset.cmin, ab=g.abx[i], th=parseCMI(ab.cmi);
+      const v=parseFloat(String(inp.value).replace(',','.'));
+      const vd=detail.querySelector(`[data-cv="${i}"]`);
+      if(isNaN(v)||!th){vd.className="verdict";vd.innerHTML="";delete reads[ab.a];runRules();return;}
+      const r=interpretMIC(th,v);
       vd.className="verdict "+r.cat;
       vd.innerHTML=`<span class="lt">${r.cat==='Q'?'?':r.cat}</span>${esc(r.lbl)}`;
       reads[ab.a]=r.cat;runRules();
